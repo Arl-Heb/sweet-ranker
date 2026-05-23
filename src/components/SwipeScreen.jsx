@@ -58,23 +58,23 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
     >
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '12px' }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.55, marginBottom: '8px' }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.9, marginBottom: '8px', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
           {userName}'s Rankings
         </div>
-        <div style={{ width: '220px', height: '5px', background: 'rgba(0,0,0,0.08)', borderRadius: '6px', overflow: 'hidden', margin: '0 auto 7px' }}>
+        <div style={{ width: '220px', height: '5px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', overflow: 'hidden', margin: '0 auto 7px' }}>
           <motion.div
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
           />
         </div>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.35 }}>
+        <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.85, textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
           Round {matchCount + 1} of {totalMatches}
         </div>
       </div>
 
       {/* Swipe hint */}
-      <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.38, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase' }}>
+      <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.9, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
         Swipe or tap to pick
       </div>
 
@@ -120,7 +120,7 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
               <motion.div style={{ opacity: leftArrowOp }}>
                 <Chevron dir="left" color={theme.accent} size={11} />
               </motion.div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', fontWeight: 900, color: theme.text, opacity: 0.2, lineHeight: 1 }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', fontWeight: 900, color: theme.text, opacity: 0.7, lineHeight: 1, textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
                 VS
               </div>
               <motion.div style={{ opacity: rightArrowOp }}>
@@ -284,17 +284,18 @@ function PickBtn({ label, color, onClick, disabled }) {
       style={{
         padding: '11px 18px',
         borderRadius: '24px',
-        background: `${color}1a`,
-        border: `2px solid ${color}44`,
+        background: `${color}40`,
+        border: `2px solid ${color}99`,
         color,
         fontSize: 'clamp(11px, 3vw, 13px)',
-        fontWeight: 800,
+        fontWeight: 900,
         letterSpacing: '0.4px',
-        backdropFilter: 'blur(8px)',
+        boxShadow: `0 2px 12px rgba(0,0,0,0.35)`,
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.42 : 1,
         whiteSpace: 'nowrap',
         fontFamily: 'var(--font-display)',
+        textShadow: '0 1px 4px rgba(0,0,0,0.3)',
       }}
     >
       {label}

@@ -129,16 +129,8 @@ export default function App() {
       {/* Three.js animated background */}
       <StarField />
 
-      {/* Frosted veil between Three.js and UI — softens background without hiding it */}
-      <div style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 0,
-        backdropFilter: 'blur(3px)',
-        WebkitBackdropFilter: 'blur(3px)',
-        background: 'rgba(0,0,0,0.08)',
-        pointerEvents: 'none',
-      }} />
+      {/* Subtle dark veil to push Three.js into the background */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
 
       {/* Floating control bar */}
       <div className="ctrl-bar">
