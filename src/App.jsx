@@ -129,6 +129,17 @@ export default function App() {
       {/* Three.js animated background */}
       <StarField />
 
+      {/* Frosted veil between Three.js and UI — softens background without hiding it */}
+      <div style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 0,
+        backdropFilter: 'blur(3px)',
+        WebkitBackdropFilter: 'blur(3px)',
+        background: 'rgba(0,0,0,0.08)',
+        pointerEvents: 'none',
+      }} />
+
       {/* Floating control bar */}
       <div className="ctrl-bar">
         <button
@@ -182,10 +193,10 @@ export default function App() {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: phase === 'swiping' ? 'flex-start' : 'center',
+        justifyContent: 'center',
         padding: '20px',
-        paddingTop: phase === 'swiping' ? '50px' : '64px',
-        paddingBottom: '24px',
+        paddingTop: '56px',
+        paddingBottom: '8px',
         overflowY: 'auto',
       }}>
         {phase === 'welcome' && (
