@@ -319,7 +319,7 @@ function makeBonBon() {
 
   for (let i = 0; i < count; i++) {
     const r   = base * (0.7 + Math.random() * 0.55);
-    const sp  = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), glossMat(rc()));
+    const sp  = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), glossMat(rc(), 0.92));
     const ang = (i / count) * Math.PI * 2;
     const d   = i === 0 ? 0 : base * 1.1 + r * 0.8;
     sp.position.set(Math.cos(ang) * d, (Math.random() - 0.5) * base * 0.6, Math.sin(ang) * d);
@@ -387,16 +387,16 @@ export default function StarField() {
       for (let i = 0; i < n; i++) all.push(scatter(fn(), sMin + Math.random() * (sMax - sMin)));
     };
 
-    add(makeSwirlLolly,    2, 0.5, 0.85);
-    add(makeGemLolly,      1, 0.5, 0.85);
-    add(makeLayeredLolly,  1, 0.5, 0.85);
-    add(makeMultiBallLolly,1, 0.5, 0.85);
-    add(makeCandyCane,     1, 0.5, 0.85);
-    add(makeStarLolly,     1, 0.5, 0.85);
-    add(makeKnotCandy,     1, 0.5, 0.85);
-    add(makeRingCandy,     2, 0.5, 0.85);
-    add(makeWrappedCandy,  1, 0.5, 0.85);
-    add(makeBonBon,        1, 0.5, 0.85);
+    add(makeSwirlLolly,   20, 1.1, 2.2);
+    add(makeGemLolly,     11, 1.0, 2.0);
+    add(makeLayeredLolly, 10, 1.0, 1.9);
+    add(makeMultiBallLolly,10, 1.1, 1.8);
+    add(makeCandyCane,    10, 0.9, 1.6);
+    add(makeStarLolly,     9, 1.1, 2.0);
+    add(makeKnotCandy,    12, 1.3, 2.1);
+    add(makeRingCandy,    14, 1.2, 2.0);
+    add(makeWrappedCandy, 11, 1.1, 1.8);
+    add(makeBonBon,       10, 1.5, 2.4);
 
     all.forEach(o => scene.add(o));
 
