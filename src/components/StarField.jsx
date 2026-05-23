@@ -15,7 +15,7 @@ const COLORS = [
 
 function rc() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
-function glossMat(color, opacity = 0.9, shiny = 180) {
+function glossMat(color, opacity = 0.35, shiny = 180) {
   return new THREE.MeshPhongMaterial({
     color, shininess: shiny,
     specular: new THREE.Color(0xffffff),
@@ -23,7 +23,7 @@ function glossMat(color, opacity = 0.9, shiny = 180) {
   });
 }
 
-function flatMat(color, opacity = 0.92) {
+function flatMat(color, opacity = 0.35) {
   return new THREE.MeshPhongMaterial({
     color, shininess: 240,
     specular: new THREE.Color(0xffffff),
@@ -31,24 +31,24 @@ function flatMat(color, opacity = 0.92) {
   });
 }
 
-// ── Type 1: Grand Swirl Lollipop ─────────────────────────────────────────────
-// Sphere head + 4 progressively-tilted stripe rings + glint cap + tapered stick
+// ──  Lollipop 
+
 function makeSwirlLolly() {
   const g = new THREE.Group();
-  const r  = 0.6 + Math.random() * 1.0;
+  const r  = 0.2 + Math.random() * 0.4;
   const c1 = rc(), c2 = rc(), c3 = rc();
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), glossMat(c1, 0.92));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), glossMat(c1));
   g.add(head);
 
-  // 3–4 torus stripe rings at spiral angles
+
   const n = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < n; i++) {
     const radius = r * (0.48 + i * 0.14);
     const tube   = r * Math.max(0.08 - i * 0.01, 0.04);
     const stripe = new THREE.Mesh(
       new THREE.TorusGeometry(radius, tube, 10, 36),
-      glossMat(i % 2 === 0 ? c2 : c3, 0.8),
+      glossMat(i % 2 === 0 ? c2 : c3),
     );
     stripe.rotation.x = (i / n) * Math.PI * 0.7 + 0.15;
     stripe.rotation.y = (i / n) * Math.PI * 0.55;
@@ -67,7 +67,7 @@ function makeSwirlLolly() {
   const stickLen = r * 4.5 + 0.5 + Math.random() * 0.8;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.055, 0.1, stickLen, 10),
-    new THREE.MeshPhongMaterial({ color: 0xF2E0C4, shininess: 40, transparent: true, opacity: 0.84 }),
+    new THREE.MeshPhongMaterial({ color: 0xF2E0C4, shininess: 40, transparent: true, opacity: 0.4 }),
   );
   stick.position.y = -r - stickLen / 2;
   g.add(stick);
@@ -79,11 +79,11 @@ function makeSwirlLolly() {
 // Flat-shaded icosahedron + semi-transparent inner shell + wireframe + stick
 function makeGemLolly() {
   const g = new THREE.Group();
-  const r  = 0.55 + Math.random() * 0.85;
+  const r  = 0.2 + Math.random() * 0.4;
   const c1 = rc(), c2 = rc();
 
   // Outer faceted crystal
-  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), flatMat(c1, 0.92)));
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), flatMat(c1)));
 
   // Inner tinted shell (slightly smaller, different hue)
   g.add(new THREE.Mesh(
@@ -106,7 +106,7 @@ function makeGemLolly() {
   const stickLen = r * 3.8 + 0.4;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.08, stickLen, 8),
-    new THREE.MeshPhongMaterial({ color: 0xEED8C0, shininess: 35, transparent: true, opacity: 0.8 }),
+    new THREE.MeshPhongMaterial({ color: 0xEED8C0, shininess: 35, transparent: true, opacity: 0.4 }),
   );
   stick.position.y = -r - stickLen / 2;
   g.add(stick);
@@ -117,11 +117,11 @@ function makeGemLolly() {
 // Solid vivid core + translucent mid shell + glass outer bubble + stick
 function makeLayeredLolly() {
   const g  = new THREE.Group();
-  const r  = 0.58 + Math.random() * 0.8;
+  const r  = 0.2 + Math.random() * 0.4;
   const c1 = rc(), c2 = rc();
 
   // Vivid solid core
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.58, 20, 16), glossMat(c1, 0.96)));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.58, 20, 16), glossMat(c1)));
 
   // Mid translucent shell
   g.add(new THREE.Mesh(
@@ -146,7 +146,7 @@ function makeLayeredLolly() {
   const stickLen = r * 4.2;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.058, 0.095, stickLen, 10),
-    new THREE.MeshPhongMaterial({ color: 0xF0DEC8, shininess: 38, transparent: true, opacity: 0.82 }),
+    new THREE.MeshPhongMaterial({ color: 0xF0DEC8, shininess: 38, transparent: true, opacity: 0.4 }),
   );
   stick.position.y = -r - stickLen / 2;
   g.add(stick);
@@ -157,14 +157,14 @@ function makeLayeredLolly() {
 // Three stacked spheres (large–medium–small) each a different vivid colour + stick
 function makeMultiBallLolly() {
   const g  = new THREE.Group();
-  const r1 = 0.6 + Math.random() * 0.5;
+  const r1 = 0.2 + Math.random() * 0.4;
   const r2 = r1 * 0.72;
   const r3 = r2 * 0.72;
   const gap = 0.88; // overlap factor
 
-  const b1 = new THREE.Mesh(new THREE.SphereGeometry(r1, 22, 16), glossMat(rc(), 0.92));
-  const b2 = new THREE.Mesh(new THREE.SphereGeometry(r2, 18, 14), glossMat(rc(), 0.92));
-  const b3 = new THREE.Mesh(new THREE.SphereGeometry(r3, 16, 12), glossMat(rc(), 0.92));
+  const b1 = new THREE.Mesh(new THREE.SphereGeometry(r1, 22, 16), glossMat(rc()));
+  const b2 = new THREE.Mesh(new THREE.SphereGeometry(r2, 18, 14), glossMat(rc()));
+  const b3 = new THREE.Mesh(new THREE.SphereGeometry(r3, 16, 12), glossMat(rc()));
 
   b2.position.y = (r1 + r2) * gap;
   b3.position.y = (r1 + r2) * gap + (r2 + r3) * gap;
@@ -173,7 +173,7 @@ function makeMultiBallLolly() {
   const stickLen = r1 * 4.0;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.058, 0.1, stickLen, 10),
-    new THREE.MeshPhongMaterial({ color: 0xF2E0C8, shininess: 40, transparent: true, opacity: 0.82 }),
+    new THREE.MeshPhongMaterial({ color: 0xF2E0C8, shininess: 40, transparent: true, opacity: 0.4 }),
   );
   stick.position.y = -r1 - stickLen / 2;
   g.add(stick);
@@ -185,8 +185,8 @@ function makeMultiBallLolly() {
 function makeCandyCane() {
   const g    = new THREE.Group();
   const c1   = rc(), c2 = rc();
-  const bLen = 3.2 + Math.random() * 1.0;
-  const hR   = 0.8 + Math.random() * 0.4;
+  const bLen = 1.5 + Math.random() * 0.5;
+  const hR   = 0.3 + Math.random() * 0.15;
 
   // Build the hook path: straight body then a ~180° curve at the top
   const pts = [];
@@ -196,7 +196,7 @@ function makeCandyCane() {
     pts.push(new THREE.Vector3(Math.sin(a) * hR, bLen / 2 + hR - Math.cos(a) * hR, 0));
   }
   const curve  = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5);
-  const tubeR  = 0.13 + Math.random() * 0.04;
+  const tubeR  = 0.05 + Math.random() * 0.02;
   const nSeg   = 9; // number of alternating stripe segments
 
   for (let i = 0; i < nSeg; i++) {
@@ -206,7 +206,7 @@ function makeCandyCane() {
     for (let j = 0; j <= 10; j++) subPts.push(curve.getPoint(u0 + (u1 - u0) * (j / 10)));
     const seg = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3(subPts), 12, tubeR, 10, false),
-      glossMat(i % 2 === 0 ? c1 : c2, 0.92),
+      glossMat(i % 2 === 0 ? c1 : c2),
     );
     g.add(seg);
   }
@@ -217,15 +217,15 @@ function makeCandyCane() {
 // Flattened octahedron + equatorial torus band + stick
 function makeStarLolly() {
   const g = new THREE.Group();
-  const r = 0.55 + Math.random() * 0.75;
+  const r = 0.2 + Math.random() * 0.4;
 
-  const head = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), flatMat(rc(), 0.92));
+  const head = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), flatMat(rc()));
   head.scale.y = 0.62;
   g.add(head);
 
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(r * 0.76, r * 0.11, 8, 28),
-    glossMat(rc(), 0.76),
+    glossMat(rc()),
   );
   ring.rotation.x = Math.PI / 2;
   g.add(ring);
@@ -233,7 +233,7 @@ function makeStarLolly() {
   const stickLen = r * 3.6 + 0.4;
   const stick    = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.085, stickLen, 8),
-    new THREE.MeshPhongMaterial({ color: 0xF0DEC8, shininess: 38, transparent: true, opacity: 0.8 }),
+    new THREE.MeshPhongMaterial({ color: 0xF0DEC8, shininess: 38, transparent: true, opacity: 0.4 }),
   );
   stick.position.y = -r * 0.62 - stickLen / 2;
   g.add(stick);
