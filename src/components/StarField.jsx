@@ -244,10 +244,10 @@ function makeStarLolly() {
 function makeKnotCandy() {
   const cfgs = [[2, 3, 90, 14], [3, 5, 110, 14], [2, 5, 80, 12], [4, 3, 100, 12]];
   const [p, q, tS, rS] = cfgs[Math.floor(Math.random() * cfgs.length)];
-  const r = 0.45 + Math.random() * 0.45;
+  const r = 0.15 + Math.random() * 0.25;
   return new THREE.Mesh(
     new THREE.TorusKnotGeometry(r, r * 0.28 + 0.04, tS, rS, p, q),
-    glossMat(rc(), 0.88),
+    glossMat(rc()),
   );
 }
 
@@ -255,19 +255,19 @@ function makeKnotCandy() {
 // Outer torus + optional inner cross-ring + optional spiral stripe
 function makeRingCandy() {
   const g    = new THREE.Group();
-  const r    = 0.5 + Math.random() * 0.6;
+  const r    = 0.2 + Math.random() * 0.3;
   const tube = r * (0.28 + Math.random() * 0.1);
   const c1   = rc(), c2 = rc();
 
   g.add(new THREE.Mesh(
     new THREE.TorusGeometry(r, tube, 14, 40),
-    glossMat(c1, 0.88 + Math.random() * 0.1),
+    glossMat(c1),
   ));
 
   if (Math.random() > 0.35) {
     const inner = new THREE.Mesh(
       new THREE.TorusGeometry(r * 0.55, tube * 0.48, 10, 28),
-      glossMat(c2, 0.74),
+      glossMat(c2),
     );
     inner.rotation.x = Math.PI * 0.38;
     inner.rotation.y = Math.PI * 0.22;
@@ -281,10 +281,10 @@ function makeRingCandy() {
 // Cylinder body + stripe band + twisted cone end-caps
 function makeWrappedCandy() {
   const g   = new THREE.Group();
-  const r   = 0.42 + Math.random() * 0.4;
+  const r   = 0.15 + Math.random() * 0.2;
   const c1  = rc(), c2 = rc();
 
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 2.8, 18), glossMat(c1, 0.9)));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 2.8, 18), glossMat(c1)));
 
   // Stripe bands (2–3 rings)
   const nBands = 2 + Math.floor(Math.random() * 2);
@@ -292,14 +292,14 @@ function makeWrappedCandy() {
     const yOff = (i - (nBands - 1) / 2) * r * 0.85;
     const band = new THREE.Mesh(
       new THREE.CylinderGeometry(r * 1.03, r * 1.03, r * 0.28, 18),
-      glossMat(c2, 0.78),
+      glossMat(c2),
     );
     band.position.y = yOff;
     g.add(band);
   }
 
   // Twisted paper-end cones
-  const cMat    = new THREE.MeshPhongMaterial({ color: 0xFFF4E8, shininess: 30, transparent: true, opacity: 0.65 });
+  const cMat    = new THREE.MeshPhongMaterial({ color: 0xFFF4E8, shininess: 30, transparent: true, opacity: 0.3 });
   const coneH   = r * 1.0;
   const cone1   = new THREE.Mesh(new THREE.ConeGeometry(r * 0.7, coneH, 12), cMat);
   const cone2   = cone1.clone();
@@ -314,12 +314,12 @@ function makeWrappedCandy() {
 // Tight cluster of 5–9 vividly-coloured spheres
 function makeBonBon() {
   const g     = new THREE.Group();
-  const base  = 0.25 + Math.random() * 0.22;
+  const base  = 0.1 + Math.random() * 0.1;
   const count = 5 + Math.floor(Math.random() * 5);
 
   for (let i = 0; i < count; i++) {
     const r   = base * (0.7 + Math.random() * 0.55);
-    const sp  = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), glossMat(rc(), 0.92));
+    const sp  = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), glossMat(rc()));
     const ang = (i / count) * Math.PI * 2;
     const d   = i === 0 ? 0 : base * 1.1 + r * 0.8;
     sp.position.set(Math.cos(ang) * d, (Math.random() - 0.5) * base * 0.6, Math.sin(ang) * d);
@@ -387,16 +387,16 @@ export default function StarField() {
       for (let i = 0; i < n; i++) all.push(scatter(fn(), sMin + Math.random() * (sMax - sMin)));
     };
 
-    add(makeSwirlLolly,   20, 1.1, 2.2);
-    add(makeGemLolly,     11, 1.0, 2.0);
-    add(makeLayeredLolly, 10, 1.0, 1.9);
-    add(makeMultiBallLolly,10, 1.1, 1.8);
-    add(makeCandyCane,    10, 0.9, 1.6);
-    add(makeStarLolly,     9, 1.1, 2.0);
-    add(makeKnotCandy,    12, 1.3, 2.1);
-    add(makeRingCandy,    14, 1.2, 2.0);
-    add(makeWrappedCandy, 11, 1.1, 1.8);
-    add(makeBonBon,       10, 1.5, 2.4);
+    add(makeSwirlLolly,    2, 0.5, 0.85);
+    add(makeGemLolly,      1, 0.5, 0.85);
+    add(makeLayeredLolly,  1, 0.5, 0.85);
+    add(makeMultiBallLolly,1, 0.5, 0.85);
+    add(makeCandyCane,     1, 0.5, 0.85);
+    add(makeStarLolly,     1, 0.5, 0.85);
+    add(makeKnotCandy,     1, 0.5, 0.85);
+    add(makeRingCandy,     2, 0.5, 0.85);
+    add(makeWrappedCandy,  1, 0.5, 0.85);
+    add(makeBonBon,        1, 0.5, 0.85);
 
     all.forEach(o => scene.add(o));
 
