@@ -38,23 +38,9 @@ export default function App() {
     r.setProperty('--text-dark',    theme.text);
   }, [theme]);
 
-  // Start music on first user interaction (satisfies browser autoplay policy)
+  // Clean up music on unmount
   useEffect(() => {
-    function handleFirstInteraction() {
-      if (!musicRef.current.playing) {
-        musicRef.current.start();
-        setMusicOn(true);
-      }
-    }
-    document.addEventListener('click',      handleFirstInteraction, { once: true });
-    document.addEventListener('touchstart', handleFirstInteraction, { once: true });
-    document.addEventListener('keydown',    handleFirstInteraction, { once: true });
-    return () => {
-      document.removeEventListener('click',      handleFirstInteraction);
-      document.removeEventListener('touchstart', handleFirstInteraction);
-      document.removeEventListener('keydown',    handleFirstInteraction);
-      musicRef.current.stop();
-    };
+    return () => musicRef.current.stop();
   }, []);
 
   // ── Actions ────────────────────────────────────────────────────────────────
@@ -97,10 +83,6 @@ export default function App() {
 
   function handleStart() {
     setPhase('swiping');
-    if (!musicRef.current.playing) {
-      musicRef.current.start();
-      setMusicOn(true);
-    }
   }
 
   function handleRestart() {
@@ -195,9 +177,9 @@ export default function App() {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: phase === 'swiping' ? 'flex-start' : 'center',
         padding: '20px',
-        paddingTop: '64px',
+        paddingTop: phase === 'swiping' ? '50px' : '64px',
         paddingBottom: '24px',
         overflowY: 'auto',
       }}>

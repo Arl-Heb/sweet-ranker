@@ -359,8 +359,8 @@ export default function StarField() {
     const W = window.innerWidth, H = window.innerHeight;
 
     const scene  = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, W / H, 0.1, 300);
-    camera.position.z = 50;
+    const camera = new THREE.PerspectiveCamera(58, W / H, 0.1, 300);
+    camera.position.z = 42;
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(W, H);
@@ -387,30 +387,30 @@ export default function StarField() {
       for (let i = 0; i < n; i++) all.push(scatter(fn(), sMin + Math.random() * (sMax - sMin)));
     };
 
-    add(makeSwirlLolly,   14, 0.65, 1.2);
-    add(makeGemLolly,      8, 0.60, 1.1);
-    add(makeLayeredLolly,  7, 0.60, 1.1);
-    add(makeMultiBallLolly,7, 0.65, 1.05);
-    add(makeCandyCane,     7, 0.55, 0.9);
-    add(makeStarLolly,     6, 0.65, 1.1);
-    add(makeKnotCandy,     8, 0.80, 1.2);
-    add(makeRingCandy,    10, 0.70, 1.1);
-    add(makeWrappedCandy,  8, 0.65, 1.05);
-    add(makeBonBon,        7, 0.90, 1.4);
+    add(makeSwirlLolly,   20, 1.1, 2.2);
+    add(makeGemLolly,     11, 1.0, 2.0);
+    add(makeLayeredLolly, 10, 1.0, 1.9);
+    add(makeMultiBallLolly,10, 1.1, 1.8);
+    add(makeCandyCane,    10, 0.9, 1.6);
+    add(makeStarLolly,     9, 1.1, 2.0);
+    add(makeKnotCandy,    12, 1.3, 2.1);
+    add(makeRingCandy,    14, 1.2, 2.0);
+    add(makeWrappedCandy, 11, 1.1, 1.8);
+    add(makeBonBon,       10, 1.5, 2.4);
 
     all.forEach(o => scene.add(o));
 
     // ── Sparkle particles ─────────────────────────────────────────────────────
-    const SP = 180;
+    const SP = 280;
     const spPos = new Float32Array(SP * 3);
     for (let i = 0; i < SP; i++) {
-      spPos[i * 3]     = (Math.random() - 0.5) * 145;
-      spPos[i * 3 + 1] = (Math.random() - 0.5) * 92;
-      spPos[i * 3 + 2] = (Math.random() - 0.5) * 38;
+      spPos[i * 3]     = (Math.random() - 0.5) * 130;
+      spPos[i * 3 + 1] = (Math.random() - 0.5) * 88;
+      spPos[i * 3 + 2] = (Math.random() - 0.5) * 36;
     }
     const spGeo = new THREE.BufferGeometry();
     spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
-    const spMat = new THREE.PointsMaterial({ color: 0xFFEEFF, size: 0.24, transparent: true, opacity: 0.7 });
+    const spMat = new THREE.PointsMaterial({ color: 0xFFEEFF, size: 0.42, transparent: true, opacity: 0.75 });
     scene.add(new THREE.Points(spGeo, spMat));
 
     // ── Animation ─────────────────────────────────────────────────────────────
@@ -449,10 +449,10 @@ export default function StarField() {
         obj.rotation.y += u.ry;
         obj.rotation.z += u.rz;
 
-        if (obj.position.x >  62) obj.position.x = -62;
-        if (obj.position.x < -62) obj.position.x =  62;
-        if (obj.position.y >  44) obj.position.y = -44;
-        if (obj.position.y < -44) obj.position.y =  44;
+        if (obj.position.x >  72) obj.position.x = -72;
+        if (obj.position.x < -72) obj.position.x =  72;
+        if (obj.position.y >  52) obj.position.y = -52;
+        if (obj.position.y < -52) obj.position.y =  52;
       });
 
       spMat.opacity = 0.38 + Math.sin(t * 0.9 + 1) * 0.32;
