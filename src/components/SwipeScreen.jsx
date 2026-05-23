@@ -167,7 +167,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       style={{
         width: 'clamp(148px, 42vw, 182px)',
         borderRadius: '22px',
-        background: theme.card,
+        background: 'rgba(255,255,255,0.85)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
         border: `2.5px solid ${
@@ -268,6 +268,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        textShadow: '0 1px 3px rgba(0,0,0,0.18)',
       }}>
         {product.name}
       </div>
