@@ -42,41 +42,49 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
       transition={{ duration: 0.5, ease: 'easeOut' }}
       style={{ textAlign: 'center', width: '100%', maxWidth: '420px' }}
     >
-      {/* Lollipop SVG logo */}
-      <motion.div
-        animate={{ rotate: [0, -8, 8, -5, 0], scale: [1, 1.08, 1] }}
-        transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5 }}
-        style={{ display: 'inline-block', marginBottom: '6px' }}
-      >
-        <svg width="60" height="80" viewBox="0 0 60 80" fill="none">
-          <circle cx="30" cy="27" r="24" fill={theme.accent} opacity="0.9" />
-          <circle cx="21" cy="19" r="9"  fill="white"       opacity="0.18" />
-          <circle cx="37" cy="34" r="5"  fill="white"       opacity="0.11" />
-          <rect   x="27"  y="49" width="6" height="28" rx="3" fill={theme.border} opacity="0.9" />
-        </svg>
-      </motion.div>
-
-      {/* Title */}
-      <h1 style={{
-        fontFamily: 'var(--font-display)',
-        fontSize: '46px',
-        color: theme.accent,
-        letterSpacing: '1px',
-        marginBottom: '4px',
-        textShadow: `0 2px 12px ${theme.accent}55`,
+      {/* Logo + title block — frosted so candy shapes don't bleed through */}
+      <div style={{
+        background: 'rgba(255,255,255,0.22)',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        borderRadius: '24px',
+        padding: '24px 32px 20px',
+        marginBottom: '24px',
       }}>
-        Lolly Ranker
-      </h1>
+        <motion.div
+          animate={{ rotate: [0, -8, 8, -5, 0], scale: [1, 1.08, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5 }}
+          style={{ display: 'inline-block', marginBottom: '6px' }}
+        >
+          <svg width="60" height="80" viewBox="0 0 60 80" fill="none">
+            <circle cx="30" cy="27" r="24" fill={theme.accent} opacity="0.9" />
+            <circle cx="21" cy="19" r="9"  fill="white"       opacity="0.18" />
+            <circle cx="37" cy="34" r="5"  fill="white"       opacity="0.11" />
+            <rect   x="27"  y="49" width="6" height="28" rx="3" fill={theme.border} opacity="0.9" />
+          </svg>
+        </motion.div>
 
-      <p style={{
-        fontSize: '15px',
-        color: theme.text,
-        opacity: 0.65,
-        marginBottom: '36px',
-        fontWeight: 600,
-      }}>
-        Rank your favourite lollies!
-      </p>
+        <h1 style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: '46px',
+          color: theme.accent,
+          letterSpacing: '1px',
+          marginBottom: '4px',
+          textShadow: `0 2px 12px ${theme.accent}55`,
+        }}>
+          Lolly Ranker
+        </h1>
+
+        <p style={{
+          fontSize: '15px',
+          color: theme.text,
+          opacity: 0.75,
+          marginBottom: '0',
+          fontWeight: 600,
+        }}>
+          Rank your favourite lollies!
+        </p>
+      </div>
 
       {/* Name input */}
       <input
