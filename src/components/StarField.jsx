@@ -67,7 +67,7 @@ function makeSwirlLolly() {
   const stickLen = r * 4.5 + 0.5 + Math.random() * 0.8;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.055, 0.1, stickLen, 10),
-    new THREE.MeshPhongMaterial({ color: 0xF2E0C4, shininess: 40, transparent: true, opacity: 0.4 }),
+    new THREE.MeshPhongMaterial({ color: 0xF2E0C4, shininess: 40, transparent: true, opacity: 0.84 }),
   );
   stick.position.y = -r - stickLen / 2;
   g.add(stick);
@@ -79,11 +79,11 @@ function makeSwirlLolly() {
 // Flat-shaded icosahedron + semi-transparent inner shell + wireframe + stick
 function makeGemLolly() {
   const g = new THREE.Group();
-  const r  = 0.2 + Math.random() * 0.4;
+  const r  = 0.55 + Math.random() * 0.85;
   const c1 = rc(), c2 = rc();
 
   // Outer faceted crystal
-  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), flatMat(c1)));
+  g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), flatMat(c1, 0.92)));
 
   // Inner tinted shell (slightly smaller, different hue)
   g.add(new THREE.Mesh(
@@ -106,7 +106,7 @@ function makeGemLolly() {
   const stickLen = r * 3.8 + 0.4;
   const stick = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.08, stickLen, 8),
-    new THREE.MeshPhongMaterial({ color: 0xEED8C0, shininess: 35, transparent: true, opacity: 0.4 }),
+    new THREE.MeshPhongMaterial({ color: 0xEED8C0, shininess: 35, transparent: true, opacity: 0.8 }),
   );
   stick.position.y = -r - stickLen / 2;
   g.add(stick);
