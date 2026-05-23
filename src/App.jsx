@@ -9,7 +9,9 @@ import SwipeScreen from './components/SwipeScreen';
 import ResultsScreen from './components/ResultsScreen';
 
 function randomStartPair() {
-  const s = [...PRODUCTS].sort(() => Math.random() - 0.5);
+  // Arleia is excluded until halfway, so filter it from the initial pair too
+  const eligible = PRODUCTS.filter(p => p.name !== 'Arleia' && !p.image.includes('Arleia'));
+  const s = [...eligible].sort(() => Math.random() - 0.5);
   return [s[0], s[1]];
 }
 
@@ -82,7 +84,7 @@ export default function App() {
         });
       }
     } else {
-      setPair(getNextPair(PRODUCTS, newElos, newHistory));
+      setPair(getNextPair(PRODUCTS, newElos, newHistory, newCount, TOTAL_MATCHES));
     }
   }
 

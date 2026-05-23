@@ -15,23 +15,74 @@ export function calcElo(elos, winnerId, loserId) {
   };
 }
 
-// Returns the next pair to compare, favouring similar ELO products
-// and avoiding recently repeated match-ups
-export function getNextPair(products, elos, history) {
-  const sorted = [...products].sort((a, b) => elos[a.id] - elos[b.id]);
+const isArleia = p => p.name === 'Arleia' || p.image.includes('Arleia');
 
+// Returns the next pair to compare.
+// Guarantees every product reaches the minimum appearance count before any
+// product gets extra appearances. Arleia is excluded until halfway through.
+export function getNextPair(products, elos, history, matchCount, totalMatches) {
+  // Exclude Arleia until 50 % of rounds are done
+  const eligible = matchCount < totalMatches * 0.5
+    ? products.filter(p => !isArleia(p))
+    : products;
+
+  // Count individual product appearances across all history entries
+  const appearances = {};
+  eligible.forEach(p => { appearances[p.id] = 0; });
+  history.forEach(key => {
+    const [idA, idB] = key.split('|').map(Number);
+    if (appearances[idA] !== undefined) appearances[idA]++;
+    if (appearances[idB] !== undefined) appearances[idB]++;
+  });
+
+  const minCount = Math.min(...Object.values(appearances));
+  const underrep = new Set(
+    eligible.filter(p => appearances[p.id] === minCount).map(p => p.id)
+  );
+
+  // Precompute how many times each pair has played to avoid O(n²·history) scans
+  const playCounts = {};
+  history.forEach(key => { playCounts[key] = (playCounts[key] || 0) + 1; });
+
+  function notOverplayed(a, b) {
+    const key = [a.id, b.id].sort().join('|');
+    return (playCounts[key] || 0) < 2;
+  }
+
+  // Sort eligible products by ELO so close-ELO pairs are found with small gaps
+  const sorted = [...eligible].sort((a, b) => elos[a.id] - elos[b.id]);
+
+  function pick(a, b) { return Math.random() < 0.5 ? [a, b] : [b, a]; }
+
+  // Pass 1: both underrepresented + close ELO + not over-played
   for (let gap = 1; gap < sorted.length; gap++) {
-    for (let i = 0; i <= sorted.length - 1 - gap; i++) {
+    for (let i = 0; i + gap < sorted.length; i++) {
       const a = sorted[i], b = sorted[i + gap];
-      const key = [a.id, b.id].sort().join('|');
-      const timesPlayed = history.filter(h => h === key).length;
-      if (timesPlayed < 2) {
-        return Math.random() < 0.5 ? [a, b] : [b, a];
+      if (underrep.has(a.id) && underrep.has(b.id) && notOverplayed(a, b)) {
+        return pick(a, b);
       }
     }
   }
 
-  // Fallback: random adjacent pair
+  // Pass 2: at least one underrepresented + close ELO + not over-played
+  for (let gap = 1; gap < sorted.length; gap++) {
+    for (let i = 0; i + gap < sorted.length; i++) {
+      const a = sorted[i], b = sorted[i + gap];
+      if ((underrep.has(a.id) || underrep.has(b.id)) && notOverplayed(a, b)) {
+        return pick(a, b);
+      }
+    }
+  }
+
+  // Pass 3: any eligible pair not yet over-played (regular ELO proximity)
+  for (let gap = 1; gap < sorted.length; gap++) {
+    for (let i = 0; i + gap < sorted.length; i++) {
+      const a = sorted[i], b = sorted[i + gap];
+      if (notOverplayed(a, b)) return pick(a, b);
+    }
+  }
+
+  // Fallback: random adjacent eligible pair
   const i = Math.floor(Math.random() * (sorted.length - 1));
   return [sorted[i], sorted[i + 1]];
 }
