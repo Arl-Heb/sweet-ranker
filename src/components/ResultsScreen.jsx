@@ -125,6 +125,8 @@ export default function ResultsScreen({
               <img
                 src={product.image}
                 alt={product.name}
+                loading="eager"
+                decoding="sync"
                 style={{ padding: '4px' }}
                 onError={e => { e.target.style.display = 'none'; }}
               />

@@ -38,6 +38,11 @@ export default function App() {
     r.setProperty('--text-dark',    theme.text);
   }, [theme]);
 
+  // Preload all product images on mount so cards appear instantly during swiping
+  useEffect(() => {
+    PRODUCTS.forEach(p => { const img = new window.Image(); img.src = p.image; });
+  }, []);
+
   // Clean up music on unmount
   useEffect(() => {
     return () => musicRef.current.stop();

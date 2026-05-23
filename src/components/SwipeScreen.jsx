@@ -252,7 +252,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         flexShrink: 0,
       }}>
         {!imgError ? (
-          <img src={product.image} alt={product.name} onError={() => setImgError(true)} />
+          <img src={product.image} alt={product.name} loading="eager" decoding="sync" onError={() => setImgError(true)} />
         ) : (
           <div style={{ width: '100%', height: '100%', background: theme.accent + '22', borderRadius: '15px' }} />
         )}
