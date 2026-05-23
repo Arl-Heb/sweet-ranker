@@ -1,0 +1,122 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --accent:       #FF69B4;
+  --accent-light: rgba(255,105,180,0.15);
+  --border-col:   #FFB3D9;
+  --text-dark:    #5A2442;
+  --font-display: 'Fredoka One', cursive;
+  --font-body:    'Nunito', sans-serif;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+input, button, textarea {
+  font-family: var(--font-body);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:active { transform: scale(0.96); }
+
+/* Scrollable result list */
+.rank-list {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+.rank-list::-webkit-scrollbar { width: 5px; }
+.rank-list::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+/* Image cute border — applies to every lolly image */
+.lolly-img-frame {
+  background: white;
+  border-radius: 22px;
+  border: 5px solid var(--border-col);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08), inset 0 0 0 2px rgba(255,255,255,0.8);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.4s ease;
+}
+
+.lolly-img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12px;
+  display: block;
+}
+
+/* Floating control bar */
+.ctrl-bar {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 200;
+  display: flex;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255,255,255,0.7);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  transition: transform 0.15s, background 0.2s;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,0.75); }
+
+/* Mobile layout tweaks */
+@media (max-height: 680px) {
+  /* Tighten vertical rhythm on short screens */
+  .ctrl-bar { top: 8px; right: 8px; }
+}
+
+@media (max-width: 360px) {
+  /* Extra-small phones: shrink progress bar */
+  .progress-bar-track { width: 180px !important; }
+}
+
+/* Swipe label stamps */
+.stamp {
+  position: absolute;
+  top: 24px;
+  padding: 7px 18px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  border: 3.5px solid rgba(255,255,255,0.6);
+  pointer-events: none;
+}
+.stamp-win  { left: 16px;  background: rgba(80,220,140,0.95); color: white; transform: rotate(-14deg); }
+.stamp-nope { right: 16px; background: rgba(255,70,90,0.95);  color: white; transform: rotate(14deg); }

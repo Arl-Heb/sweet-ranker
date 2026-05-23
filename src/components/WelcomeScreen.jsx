@@ -1,0 +1,126 @@
+import { motion } from 'framer-motion';
+
+export default function WelcomeScreen({ userName, setUserName, onStart, theme, productCount, totalMatches }) {
+
+  const inputStyle = {
+    width: '100%',
+    padding: '15px 20px',
+    fontSize: '17px',
+    fontWeight: 700,
+    background: theme.card,
+    backdropFilter: 'blur(14px)',
+    border: `2px solid ${theme.border}`,
+    borderRadius: '18px',
+    color: theme.text,
+    outline: 'none',
+    textAlign: 'center',
+    marginBottom: '14px',
+    transition: 'border-color 0.2s, box-shadow 0.2s',
+  };
+
+  const btnStyle = {
+    width: '100%',
+    padding: '16px',
+    fontSize: '19px',
+    fontWeight: 900,
+    fontFamily: 'var(--font-display)',
+    borderRadius: '18px',
+    background: userName.trim()
+      ? `linear-gradient(135deg, ${theme.accent}, ${theme.accent}cc)`
+      : 'rgba(0,0,0,0.08)',
+    color: userName.trim() ? 'white' : 'rgba(0,0,0,0.3)',
+    boxShadow: userName.trim() ? `0 6px 24px ${theme.accent}55` : 'none',
+    transition: 'all 0.2s ease',
+    cursor: userName.trim() ? 'pointer' : 'not-allowed',
+    letterSpacing: '0.5px',
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      style={{ textAlign: 'center', width: '100%', maxWidth: '320px' }}
+    >
+      {/* Lollipop SVG logo */}
+      <motion.div
+        animate={{ rotate: [0, -8, 8, -5, 0], scale: [1, 1.08, 1] }}
+        transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5 }}
+        style={{ display: 'inline-block', marginBottom: '6px' }}
+      >
+        <svg width="60" height="80" viewBox="0 0 60 80" fill="none">
+          <circle cx="30" cy="27" r="24" fill={theme.accent} opacity="0.9" />
+          <circle cx="21" cy="19" r="9"  fill="white"       opacity="0.18" />
+          <circle cx="37" cy="34" r="5"  fill="white"       opacity="0.11" />
+          <rect   x="27"  y="49" width="6" height="28" rx="3" fill={theme.border} opacity="0.9" />
+        </svg>
+      </motion.div>
+
+      {/* Title */}
+      <h1 style={{
+        fontFamily: 'var(--font-display)',
+        fontSize: '46px',
+        color: theme.accent,
+        letterSpacing: '1px',
+        marginBottom: '4px',
+        textShadow: `0 2px 12px ${theme.accent}55`,
+      }}>
+        Sweet Ranker
+      </h1>
+
+      <p style={{
+        fontSize: '15px',
+        color: theme.text,
+        opacity: 0.65,
+        marginBottom: '36px',
+        fontWeight: 600,
+      }}>
+        Rank your favourite lollies!
+      </p>
+
+      {/* Name input */}
+      <input
+        type="text"
+        placeholder="Enter your name..."
+        value={userName}
+        maxLength={30}
+        onChange={e => setUserName(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && userName.trim() && onStart()}
+        style={inputStyle}
+        onFocus={e => {
+          e.target.style.borderColor = theme.accent;
+          e.target.style.boxShadow   = `0 0 0 3px ${theme.accent}33`;
+        }}
+        onBlur={e => {
+          e.target.style.borderColor = theme.border;
+          e.target.style.boxShadow   = 'none';
+        }}
+      />
+
+      {/* Start button */}
+      <motion.button
+        onClick={() => userName.trim() && onStart()}
+        disabled={!userName.trim()}
+        style={btnStyle}
+        whileTap={userName.trim() ? { scale: 0.96 } : {}}
+      >
+        Let's Go!
+      </motion.button>
+
+      {/* Info */}
+      <p style={{
+        marginTop: '24px',
+        fontSize: '13px',
+        color: theme.text,
+        opacity: 0.4,
+        fontWeight: 600,
+      }}>
+        {productCount} lollies to rank
+      </p>
+
+      <p style={{ fontSize: '12px', color: theme.text, opacity: 0.4, marginTop: '6px' }}>
+        Change theme or toggle music with the buttons above
+      </p>
+    </motion.div>
+  );
+}
