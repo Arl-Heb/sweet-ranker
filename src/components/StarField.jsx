@@ -15,7 +15,7 @@ const COLORS = [
 
 function rc() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
-function glossMat(color, opacity = 0.35, shiny = 180) {
+function glossMat(color, opacity = 0.9, shiny = 180) {
   return new THREE.MeshPhongMaterial({
     color, shininess: shiny,
     specular: new THREE.Color(0xffffff),
@@ -23,7 +23,7 @@ function glossMat(color, opacity = 0.35, shiny = 180) {
   });
 }
 
-function flatMat(color, opacity = 0.35) {
+function flatMat(color, opacity = 0.92) {
   return new THREE.MeshPhongMaterial({
     color, shininess: 240,
     specular: new THREE.Color(0xffffff),
@@ -35,20 +35,20 @@ function flatMat(color, opacity = 0.35) {
 
 function makeSwirlLolly() {
   const g = new THREE.Group();
-  const r  = 0.2 + Math.random() * 0.4;
+  const r  = 0.6 + Math.random() * 1.0;
   const c1 = rc(), c2 = rc(), c3 = rc();
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), glossMat(c1));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), glossMat(c1, 0.92));
   g.add(head);
 
-
+  // 3–4 torus stripe rings at spiral angles
   const n = 3 + Math.floor(Math.random() * 2);
   for (let i = 0; i < n; i++) {
     const radius = r * (0.48 + i * 0.14);
     const tube   = r * Math.max(0.08 - i * 0.01, 0.04);
     const stripe = new THREE.Mesh(
       new THREE.TorusGeometry(radius, tube, 10, 36),
-      glossMat(i % 2 === 0 ? c2 : c3),
+      glossMat(i % 2 === 0 ? c2 : c3, 0.8),
     );
     stripe.rotation.x = (i / n) * Math.PI * 0.7 + 0.15;
     stripe.rotation.y = (i / n) * Math.PI * 0.55;
