@@ -68,9 +68,6 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
           />
         </div>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.85, textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
-          Round {matchCount + 1} of {totalMatches}
-        </div>
       </div>
 
       {/* Swipe hint */}
@@ -285,9 +282,9 @@ function PickBtn({ label, color, onClick, disabled }) {
       style={{
         padding: '11px 18px',
         borderRadius: '24px',
-        background: `${color}40`,
-        border: `2px solid ${color}99`,
-        color,
+        background: color,
+        border: `2px solid ${color}`,
+        color: 'white',
         fontSize: 'clamp(11px, 3vw, 13px)',
         fontWeight: 900,
         letterSpacing: '0.4px',
@@ -296,7 +293,7 @@ function PickBtn({ label, color, onClick, disabled }) {
         opacity: disabled ? 0.42 : 1,
         whiteSpace: 'nowrap',
         fontFamily: 'var(--font-display)',
-        textShadow: '0 1px 4px rgba(0,0,0,0.3)',
+        textShadow: '0 1px 3px rgba(0,0,0,0.25)',
       }}
     >
       {label}
