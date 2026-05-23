@@ -52,7 +52,7 @@ function makeSwirlLolly() {
     );
     stripe.rotation.x = (i / n) * Math.PI * 0.7 + 0.15;
     stripe.rotation.y = (i / n) * Math.PI * 0.55;
-    head.add(stripe);
+    head.add(stripe);   // hi
   }
 
   // Specular glint sphere
