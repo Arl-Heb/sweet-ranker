@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { PRODUCTS, THEMES, TOTAL_MATCHES } from './data/products';
 import { initElos, calcElo, getNextPair, getRanking } from './lib/elo';
-import { saveResults } from './lib/supabase';
+import { saveResults, isConfigured } from './lib/supabase';
 import { MusicPlayer } from './lib/music';
 import StarField from './components/StarField';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -36,9 +36,23 @@ export default function App() {
     r.setProperty('--text-dark',    theme.text);
   }, [theme]);
 
-  // Clean up music on unmount
+  // Start music on first user interaction (satisfies browser autoplay policy)
   useEffect(() => {
-    return () => musicRef.current.stop();
+    function handleFirstInteraction() {
+      if (!musicRef.current.playing) {
+        musicRef.current.start();
+        setMusicOn(true);
+      }
+    }
+    document.addEventListener('click',      handleFirstInteraction, { once: true });
+    document.addEventListener('touchstart', handleFirstInteraction, { once: true });
+    document.addEventListener('keydown',    handleFirstInteraction, { once: true });
+    return () => {
+      document.removeEventListener('click',      handleFirstInteraction);
+      document.removeEventListener('touchstart', handleFirstInteraction);
+      document.removeEventListener('keydown',    handleFirstInteraction);
+      musicRef.current.stop();
+    };
   }, []);
 
   // ── Actions ────────────────────────────────────────────────────────────────
@@ -60,6 +74,13 @@ export default function App() {
 
     if (newCount >= TOTAL_MATCHES) {
       setPhase('results');
+      if (isConfigured) {
+        setSaved('saving');
+        const ranking = getRanking(PRODUCTS, newElos);
+        saveResults(userName, ranking, newElos).then(({ error }) => {
+          setSaved(error ? 'error' : 'saved');
+        });
+      }
     } else {
       setPair(getNextPair(PRODUCTS, newElos, newHistory));
     }
@@ -74,8 +95,7 @@ export default function App() {
 
   function handleStart() {
     setPhase('swiping');
-    // Auto-start music on first play — the button click satisfies browser autoplay policy
-    if (!musicOn) {
+    if (!musicRef.current.playing) {
       musicRef.current.start();
       setMusicOn(true);
     }

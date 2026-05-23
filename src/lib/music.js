@@ -51,7 +51,7 @@ export class MusicPlayer {
     this.master  = null;
     this.playing = false;
     this.timer   = null;
-    this.volume  = 0.45;
+    this.volume  = 0.18;
     this._voices = [];
   }
 

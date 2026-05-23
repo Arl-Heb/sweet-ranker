@@ -2,47 +2,43 @@ import { useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 
 export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, userName, theme }) {
-  const [chosen,    setChosen]    = useState(null); // null | 'left' | 'right'
   const [animating, setAnimating] = useState(false);
   const [pairKey,   setPairKey]   = useState(0);
 
-  const [left, right] = pair;
+  // pair[0] = front card (draggable). swipe right → pair[0] wins, swipe left → pair[1] wins.
+  const [front, back] = pair;
   const progress = (matchCount / totalMatches) * 100;
 
-  // Tracks the horizontal pan offset
-  const panX = useMotionValue(0);
+  const x      = useMotionValue(0);
+  const rotate = useTransform(x, [-240, 0, 240], [-22, 0, 22]);
 
-  // Arrow visibility — brighter as you drag toward that side
-  const leftArrowOp  = useTransform(panX, [-200, -40, 0,  40], [1.0, 0.6, 0.25, 0.1]);
-  const rightArrowOp = useTransform(panX, [-40,    0, 40, 200], [0.1, 0.25, 0.6, 1.0]);
+  // Stamps fade in after 40px of drag
+  const winOp  = useTransform(x, [40, 110],   [0, 1], { clamp: true });
+  const nopeOp = useTransform(x, [-110, -40], [1, 0], { clamp: true });
 
-  // Card scale during drag — the "chosen" side grows, other shrinks
-  const leftScale  = useTransform(panX, [-200, 0, 200], [1.1, 1, 0.88]);
-  const rightScale = useTransform(panX, [-200, 0, 200], [0.88, 1, 1.1]);
+  // Back card rises and scales up as front card moves away
+  const backScale = useTransform(x, [-220, 0, 220], [1.0, 0.92, 1.0]);
+  const backY     = useTransform(x, [-220, 0, 220], [5, 16, 5]);
 
-  // "Winner" label fade in during drag (after threshold)
-  const leftWinOp  = useTransform(panX, [-200, -70, 0], [1, 0.2, 0]);
-  const rightWinOp = useTransform(panX, [0, 70, 200],   [0, 0.2, 1]);
-
-  function handlePick(side) {
+  function commit(dir) {
     if (animating) return;
     setAnimating(true);
-    setChosen(side);
-    animate(panX, 0, { duration: 0.18 });
+    animate(x, dir === 'right' ? 720 : -720, { duration: 0.38, ease: [0.25, 0.1, 0.9, 1] });
     setTimeout(() => {
-      onSwipe(side === 'left' ? 'right' : 'left');
+      onSwipe(dir);
+      x.set(0);
       setPairKey(k => k + 1);
-      setChosen(null);
       setAnimating(false);
-    }, 450);
+    }, 410);
   }
 
   function handlePanEnd(_, info) {
     if (animating) return;
-    if (Math.abs(info.offset.x) > 85) {
-      handlePick(info.offset.x < 0 ? 'left' : 'right');
+    const { offset, velocity } = info;
+    if (Math.abs(offset.x) > 100 || Math.abs(velocity.x) > 450) {
+      commit(offset.x > 0 || velocity.x > 200 ? 'right' : 'left');
     } else {
-      animate(panX, 0, { type: 'spring', stiffness: 380, damping: 30 });
+      animate(x, 0, { type: 'spring', stiffness: 380, damping: 32 });
     }
   }
 
@@ -52,8 +48,8 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
       animate={{ opacity: 1 }}
       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingTop: '4px' }}
     >
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+      {/* Progress header */}
+      <div style={{ textAlign: 'center', marginBottom: '14px' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.55, marginBottom: '8px' }}>
           {userName}'s Rankings
         </div>
@@ -64,73 +60,109 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
           />
         </div>
-        <div style={{ fontSize: '12px', fontWeight: 700, color: theme.text, opacity: 0.4 }}>
-          Round {matchCount + 1}
+        <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.35 }}>
+          Round {matchCount + 1} of {totalMatches}
         </div>
       </div>
 
-      {/* Swipe hint */}
-      <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.38, marginBottom: '16px', letterSpacing: '0.9px', textTransform: 'uppercase' }}>
-        Swipe or tap to pick
-      </div>
+      {/* Card stack */}
+      <div style={{ position: 'relative', width: 'clamp(260px, 76vw, 320px)', height: 'clamp(340px, 90vw, 400px)', marginBottom: '18px' }}>
 
-      {/* Pan-gesture container */}
-      <div style={{ marginBottom: '20px' }}>
+        {/* Back card — peeks below front, rises as front moves */}
+        <motion.div
+          key={pairKey + 'b'}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            scale: backScale,
+            y: backY,
+            zIndex: 1,
+          }}
+        >
+          <ProductCard product={back} theme={theme} isBack />
+        </motion.div>
+
+        {/* Front card — draggable */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={pairKey}
-            initial={{ opacity: 0, scale: 0.93 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.88 }}
-            transition={{ duration: 0.2 }}
-            onPanStart={() => { if (!animating) panX.set(0); }}
-            onPan={(_, info) => { if (!animating) panX.set(info.offset.x); }}
+            key={pairKey + 'f'}
+            initial={{ scale: 0.92, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, transition: { duration: 0.2 } }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              x,
+              rotate,
+              zIndex: 2,
+              touchAction: 'none',
+              userSelect: 'none',
+              cursor: animating ? 'default' : 'grab',
+            }}
+            onPanStart={() => { if (!animating) x.set(0); }}
+            onPan={(_, info) => { if (!animating) x.set(info.offset.x); }}
             onPanEnd={handlePanEnd}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', touchAction: 'none', userSelect: 'none', cursor: animating ? 'default' : 'grab' }}
             whileTap={animating ? {} : { cursor: 'grabbing' }}
           >
-            {/* Left product card */}
-            <motion.div style={{ scale: chosen ? (chosen === 'left' ? 1.06 : 0.92) : leftScale }}>
-              <ProductCard
-                product={left}
-                state={chosen === null ? 'idle' : chosen === 'left' ? 'winner' : 'loser'}
-                dragWinnerOp={chosen ? undefined : leftWinOp}
-                onClick={() => handlePick('left')}
-                theme={theme}
-              />
+            {/* WINNER stamp — appears when dragging right */}
+            <motion.div style={{
+              position: 'absolute', top: '20px', left: '18px', zIndex: 10,
+              border: '3px solid rgba(20,190,85,0.92)',
+              borderRadius: '10px',
+              padding: '4px 14px',
+              opacity: winOp,
+              rotate: -14,
+              pointerEvents: 'none',
+            }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 900, color: 'rgba(10,165,70,1)', letterSpacing: '2px' }}>
+                WINNER
+              </span>
             </motion.div>
 
-            {/* VS divider — arrows hint at swipe direction */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', flexShrink: 0, width: '32px' }}>
-              <motion.div style={{ opacity: leftArrowOp }}>
-                <Chevron dir="left" color={theme.accent} size={11} />
-              </motion.div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 900, color: theme.text, opacity: 0.22, lineHeight: 1 }}>
-                VS
-              </div>
-              <motion.div style={{ opacity: rightArrowOp }}>
-                <Chevron dir="right" color={theme.accent} size={11} />
-              </motion.div>
-            </div>
-
-            {/* Right product card */}
-            <motion.div style={{ scale: chosen ? (chosen === 'right' ? 1.06 : 0.92) : rightScale }}>
-              <ProductCard
-                product={right}
-                state={chosen === null ? 'idle' : chosen === 'right' ? 'winner' : 'loser'}
-                dragWinnerOp={chosen ? undefined : rightWinOp}
-                onClick={() => handlePick('right')}
-                theme={theme}
-              />
+            {/* NOPE stamp — appears when dragging left */}
+            <motion.div style={{
+              position: 'absolute', top: '20px', right: '18px', zIndex: 10,
+              border: '3px solid rgba(225,45,65,0.92)',
+              borderRadius: '10px',
+              padding: '4px 14px',
+              opacity: nopeOp,
+              rotate: 14,
+              pointerEvents: 'none',
+            }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: '21px', fontWeight: 900, color: 'rgba(205,35,55,1)', letterSpacing: '2px' }}>
+                NOPE
+              </span>
             </motion.div>
+
+            <ProductCard product={front} theme={theme} isBack={false} />
           </motion.div>
         </AnimatePresence>
       </div>
 
+      {/* VS name hints */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
+        <div style={{ textAlign: 'right', maxWidth: '130px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 800, color: '#e04060', opacity: 0.8, letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '2px' }}>
+            ← swipe left
+          </div>
+          <div style={{ fontSize: '13px', fontWeight: 800, color: theme.text, opacity: 0.72, lineHeight: 1.2 }}>
+            {back.name}
+          </div>
+        </div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', color: theme.text, opacity: 0.18, flexShrink: 0 }}>vs</div>
+        <div style={{ textAlign: 'left', maxWidth: '130px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 800, color: '#20b868', opacity: 0.8, letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '2px' }}>
+            swipe right →
+          </div>
+          <div style={{ fontSize: '13px', fontWeight: 800, color: theme.text, opacity: 0.72, lineHeight: 1.2 }}>
+            {front.name}
+          </div>
+        </div>
+      </div>
+
       {/* Pick buttons */}
-      <div style={{ display: 'flex', gap: '16px' }}>
-        <PickBtn label="← This one" color={theme.accent} onClick={() => handlePick('left')}  disabled={animating} />
-        <PickBtn label="This one →" color={theme.accent} onClick={() => handlePick('right')} disabled={animating} />
+      <div style={{ display: 'flex', gap: '20px' }}>
+        <PickBtn label="← Nope" color="#e04060" onClick={() => commit('left')}  disabled={animating} />
+        <PickBtn label="Pick →" color="#20b868" onClick={() => commit('right')} disabled={animating} />
       </div>
     </motion.div>
   );
@@ -138,73 +170,43 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
 
 /* ── Sub-components ─────────────────────────────────────────────────────────── */
 
-function ProductCard({ product, state, dragWinnerOp, onClick, theme }) {
+function ProductCard({ product, theme, isBack }) {
   const [imgError, setImgError] = useState(false);
-  const isWinner = state === 'winner';
-  const isLoser  = state === 'loser';
 
   return (
-    <motion.div
-      onClick={onClick}
-      animate={{
-        opacity: isLoser ? 0.38 : 1,
-      }}
-      transition={{ duration: 0.22 }}
-      style={{
-        width:         'clamp(130px, 37vw, 158px)',
-        borderRadius:  '20px',
-        background:    theme.card,
-        backdropFilter:'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-        border: `2.5px solid ${
-          isWinner ? 'rgba(50,205,120,0.9)' :
-          isLoser  ? 'rgba(200,80,80,0.2)'  :
-          'rgba(255,255,255,0.72)'
-        }`,
-        boxShadow: isWinner
-          ? '0 0 28px rgba(50,205,120,0.38), 0 6px 20px rgba(0,0,0,0.1)'
-          : '0 4px 18px rgba(0,0,0,0.09)',
-        padding:      '14px 10px 12px',
-        display:      'flex',
-        flexDirection:'column',
-        alignItems:   'center',
-        gap:          '9px',
-        cursor:       state === 'idle' ? 'pointer' : 'default',
-        userSelect:   'none',
-        position:     'relative',
-        overflow:     'hidden',
-        minHeight:    '190px',
-        justifyContent: 'center',
-        transition:   'border-color 0.22s, box-shadow 0.22s',
-      }}
-    >
-      {/* Drag-winner flash (shows during swipe before committing) */}
-      {dragWinnerOp && (
-        <motion.div
-          style={{
-            position: 'absolute', inset: 0,
-            background: 'rgba(50,205,120,0.18)',
-            borderRadius: '18px',
-            opacity: dragWinnerOp,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-
-      {/* Winner label */}
-      {isWinner && (
-        <motion.div
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          style={{ fontFamily: 'var(--font-display)', fontSize: '11px', fontWeight: 700, color: 'rgba(20,160,90,1)', letterSpacing: '1.5px', textTransform: 'uppercase' }}
-        >
-          Winner
-        </motion.div>
-      )}
-
-      <div className="lolly-img-frame" style={{ width: 'clamp(100px, 27vw, 120px)', height: 'clamp(100px, 27vw, 120px)', borderColor: theme.border, flexShrink: 0 }}>
+    <div style={{
+      width: '100%',
+      height: '100%',
+      borderRadius: '26px',
+      background: theme.card,
+      backdropFilter: 'blur(16px)',
+      WebkitBackdropFilter: 'blur(16px)',
+      border: `2.5px solid ${isBack ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.75)'}`,
+      boxShadow: isBack
+        ? '0 2px 10px rgba(0,0,0,0.06)'
+        : '0 10px 40px rgba(0,0,0,0.15)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '18px',
+      padding: '28px 22px 22px',
+      overflow: 'hidden',
+      pointerEvents: isBack ? 'none' : 'auto',
+    }}>
+      <div className="lolly-img-frame" style={{
+        width: 'clamp(150px, 46vw, 195px)',
+        height: 'clamp(150px, 46vw, 195px)',
+        borderColor: isBack ? theme.border + '88' : theme.border,
+        flexShrink: 0,
+      }}>
         {!imgError ? (
-          <img src={product.image} alt={product.name} onError={() => setImgError(true)} />
+          <img
+            src={product.image}
+            alt={product.name}
+            onError={() => setImgError(true)}
+            style={{ opacity: isBack ? 0.65 : 1 }}
+          />
         ) : (
           <div style={{ width: '100%', height: '100%', background: theme.accent + '22', borderRadius: '15px' }} />
         )}
@@ -212,18 +214,15 @@ function ProductCard({ product, state, dragWinnerOp, onClick, theme }) {
 
       <div style={{
         fontFamily: 'var(--font-display)',
-        fontSize:   'clamp(12px, 3.5vw, 15px)',
-        color:      theme.text,
-        textAlign:  'center',
-        lineHeight: 1.25,
-        minHeight:  '32px',
-        display:    'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        fontSize: 'clamp(17px, 5.5vw, 23px)',
+        color: theme.text,
+        textAlign: 'center',
+        lineHeight: 1.2,
+        opacity: isBack ? 0.55 : 1,
       }}>
         {product.name}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -234,34 +233,22 @@ function PickBtn({ label, color, onClick, disabled }) {
       disabled={disabled}
       whileTap={{ scale: 0.88 }}
       style={{
-        padding:      '10px 16px',
-        borderRadius: '22px',
-        background:   `${color}1a`,
-        border:       `2px solid ${color}44`,
+        padding: '13px 30px',
+        borderRadius: '30px',
+        background: `${color}1c`,
+        border: `2.5px solid ${color}55`,
         color,
-        fontSize:     'clamp(11px, 3vw, 13px)',
-        fontWeight:   800,
-        letterSpacing:'0.4px',
-        backdropFilter:'blur(8px)',
-        cursor:       disabled ? 'not-allowed' : 'pointer',
-        opacity:      disabled ? 0.45 : 1,
-        whiteSpace:   'nowrap',
+        fontSize: '14px',
+        fontWeight: 900,
+        letterSpacing: '0.5px',
+        backdropFilter: 'blur(8px)',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.42 : 1,
+        fontFamily: 'var(--font-display)',
+        whiteSpace: 'nowrap',
       }}
     >
       {label}
     </motion.button>
-  );
-}
-
-function Chevron({ dir, color, size = 13 }) {
-  const h = size * 1.7;
-  const mid = h / 2;
-  const d = dir === 'left'
-    ? `M${size * 0.8} ${size * 0.3} L${size * 0.2} ${mid} L${size * 0.8} ${h - size * 0.3}`
-    : `M${size * 0.2} ${size * 0.3} L${size * 0.8} ${mid} L${size * 0.2} ${h - size * 0.3}`;
-  return (
-    <svg width={size} height={h} viewBox={`0 0 ${size} ${h}`} fill="none">
-      <path d={d} stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

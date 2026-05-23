@@ -14,7 +14,7 @@ export default function ResultsScreen({
     const text =
       `${userName}'s Lolly Rankings\n\n` +
       ranking.map((p, i) => `${i + 1}. ${p.name} (${elos[p.id]} pts)`).join('\n') +
-      '\n\n— Sweet Ranker';
+      '\n\n— Lolly Ranker';
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2400);
@@ -151,40 +151,36 @@ export default function ResultsScreen({
         ))}
       </div>
 
+      {/* Auto-save status */}
+      {isConfigured && (
+        <div style={{ textAlign: 'center', marginBottom: '12px', minHeight: '20px' }}>
+          {saved === 'saving' && (
+            <span style={{ fontSize: '12px', fontWeight: 700, color: theme.text, opacity: 0.5 }}>Saving to database...</span>
+          )}
+          {saved === 'saved' && (
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#20c070' }}>Saved to database!</span>
+          )}
+          {saved === 'error' && (
+            <span style={{ fontSize: '12px', fontWeight: 700 }}>
+              <span style={{ color: '#e04060' }}>Save failed — </span>
+              <button
+                onClick={onSave}
+                style={{ color: theme.accent, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '12px' }}
+              >
+                retry
+              </button>
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Action buttons */}
       <div style={{ display: 'flex', gap: '10px' }}>
-        {isConfigured && (
-          <motion.button
-            onClick={onSave}
-            disabled={saved === 'saving' || saved === 'saved'}
-            whileTap={{ scale: 0.96 }}
-            style={{
-              flex: 1,
-              padding: '14px 0',
-              borderRadius: '16px',
-              fontWeight: 800,
-              fontSize: '14px',
-              background: saved === 'saved'
-                ? 'rgba(60,210,140,0.2)'
-                : `linear-gradient(135deg, ${theme.accent}, ${theme.accent}bb)`,
-              color: saved === 'saved' ? '#20c070' : 'white',
-              boxShadow: saved === 'saved' ? 'none' : `0 5px 20px ${theme.accent}44`,
-              border: saved === 'saved' ? '1.5px solid rgba(60,210,140,0.4)' : 'none',
-              cursor: saved === 'saving' || saved === 'saved' ? 'default' : 'pointer',
-            }}
-          >
-            {saved === 'saving' ? 'Saving...'
-              : saved === 'saved' ? 'Saved!'
-              : saved === 'error' ? 'Error — retry?'
-              : 'Save Results'}
-          </motion.button>
-        )}
-
         <motion.button
           onClick={copyResults}
           whileTap={{ scale: 0.96 }}
           style={{
-            flex: isConfigured ? 0 : 1,
+            flex: 1,
             padding: '14px 18px',
             borderRadius: '16px',
             fontWeight: 800,
@@ -197,14 +193,14 @@ export default function ResultsScreen({
             whiteSpace: 'nowrap',
           }}
         >
-          {copied ? 'Copied!' : isConfigured ? 'Copy' : 'Copy Results'}
+          {copied ? 'Copied!' : 'Copy Results'}
         </motion.button>
 
         <motion.button
           onClick={onRestart}
           whileTap={{ scale: 0.96 }}
           style={{
-            padding: '14px 18px',
+            padding: '14px 24px',
             borderRadius: '16px',
             fontWeight: 800,
             fontSize: '14px',
@@ -217,19 +213,6 @@ export default function ResultsScreen({
           Again
         </motion.button>
       </div>
-
-      {!isConfigured && (
-        <p style={{
-          marginTop: '12px',
-          fontSize: '11px',
-          color: theme.text,
-          opacity: 0.4,
-          textAlign: 'center',
-          fontWeight: 600,
-        }}>
-          Add Supabase keys to .env to save results to your database
-        </p>
-      )}
     </motion.div>
   );
 }

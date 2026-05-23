@@ -4,8 +4,8 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
 
   const inputStyle = {
     width: '100%',
-    padding: '15px 20px',
-    fontSize: '17px',
+    padding: '18px 24px',
+    fontSize: '19px',
     fontWeight: 700,
     background: theme.card,
     backdropFilter: 'blur(14px)',
@@ -20,8 +20,8 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
 
   const btnStyle = {
     width: '100%',
-    padding: '16px',
-    fontSize: '19px',
+    padding: '20px',
+    fontSize: '21px',
     fontWeight: 900,
     fontFamily: 'var(--font-display)',
     borderRadius: '18px',
@@ -40,7 +40,7 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      style={{ textAlign: 'center', width: '100%', maxWidth: '320px' }}
+      style={{ textAlign: 'center', width: '100%', maxWidth: '420px' }}
     >
       {/* Lollipop SVG logo */}
       <motion.div
@@ -65,7 +65,7 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
         marginBottom: '4px',
         textShadow: `0 2px 12px ${theme.accent}55`,
       }}>
-        Sweet Ranker
+        Lolly Ranker
       </h1>
 
       <p style={{
