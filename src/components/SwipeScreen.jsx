@@ -56,6 +56,19 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
       animate={{ opacity: 1 }}
       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingTop: '4px' }}
     >
+      {/* Frosted glass content panel */}
+      <div style={{
+        background: 'rgba(255,255,255,0.22)',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        borderRadius: '28px',
+        padding: '20px 20px 18px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        width: '100%',
+      }}>
+
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '12px' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.9, marginBottom: '8px', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
@@ -148,6 +161,8 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
         <PickBtn label="← This one" color={theme.accent} onClick={() => handlePick('left')}  disabled={animating} />
         <PickBtn label="This one →" color={theme.accent} onClick={() => handlePick('right')} disabled={animating} />
       </div>
+
+      </div>{/* end frosted panel */}
     </motion.div>
   );
 }
