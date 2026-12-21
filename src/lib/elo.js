@@ -107,3 +107,14 @@ export function getNextPair(products, elos, history, matchCount, totalMatches) {
 export function getRanking(products, elos) {
   return [...products].sort((a, b) => elos[b.id] - elos[a.id]);
 }
+
+// The current leaders, for the side panel during a game. Only lollies that
+// have won at least once are listed, best rating first.
+export function liveStandings(products, picks, count = 8) {
+  const elos = replayElos(products, picks);
+  const winners = new Set(picks.map(p => p.winner));
+  return products
+    .filter(p => winners.has(p.id))
+    .sort((a, b) => elos[b.id] - elos[a.id])
+    .slice(0, count);
+}

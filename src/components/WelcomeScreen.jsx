@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { LENGTHS, roundsFor } from '../data/products';
 
 export default function WelcomeScreen({
   userName, setUserName, lengthKey, setLengthKey, onStart, savedGame, onResume, theme, productCount,
+  products = [], desktop,
 }) {
   const resumeRound = savedGame ? savedGame.events.filter(e => e.type === 'pick').length : 0;
 
@@ -44,8 +46,9 @@ export default function WelcomeScreen({
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      style={{ textAlign: 'center', width: '100%', maxWidth: '420px' }}
+      className={desktop ? 'welcome welcome-desktop' : 'welcome'}
     >
+      <div className="welcome-form">
       {/* Logo + title block — frosted so candy shapes don't bleed through */}
       <div style={{
         background: 'rgba(255,255,255,0.22)',
@@ -173,6 +176,34 @@ export default function WelcomeScreen({
           Open Food Facts (CC BY-SA)
         </a>
       </p>
+      </div>
+
+      {desktop && <LollyWall products={products} theme={theme} />}
     </motion.div>
+  );
+}
+
+// A grid of the real lolly photos beside the start form on wide screens
+function LollyWall({ products, theme }) {
+  const picks = useMemo(
+    () => [...products].sort(() => Math.random() - 0.5).slice(0, 16),
+    [products],
+  );
+  return (
+    <div className="lolly-wall" aria-hidden="true">
+      {picks.map((p, i) => (
+        <motion.div
+          key={p.id}
+          className="lolly-wall-item"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 + i * 0.04, duration: 0.4 }}
+          style={{ '--tilt': `${(i % 5) - 2}deg`, borderColor: theme.border }}
+        >
+          <img src={p.image} alt="" loading="lazy" />
+          <span style={{ color: theme.text }}>{p.name}</span>
+        </motion.div>
+      ))}
+    </div>
   );
 }
