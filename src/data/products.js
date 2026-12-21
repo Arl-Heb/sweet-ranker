@@ -38,7 +38,6 @@ export const PRODUCTS = [
   { id: 32, name: 'Teeth',               image: '/lollies/Teeth.jpg' },
   { id: 33, name: 'TNT Lollies',          image: '/lollies/tnt-lollies.jpg' },
   { id: 34, name: "Werther's Original",   image: '/lollies/werthers.jpg' },
-  { id: 35, name: 'Arleia',              image: '/lollies/Arleia.png' },
   { id: 36, name: 'Jet Planes',           image: '/lollies/jet-planes.jpg' },
   { id: 37, name: 'Pinky',                image: '/lollies/pinky.jpg' },
   { id: 38, name: 'Perky Nana',           image: '/lollies/perky-nana.jpg' },
