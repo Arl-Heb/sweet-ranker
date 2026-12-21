@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion';
+import { LENGTHS, roundsFor } from '../data/products';
 
-export default function WelcomeScreen({ userName, setUserName, onStart, theme, productCount, totalMatches }) {
+export default function WelcomeScreen({
+  userName, setUserName, lengthKey, setLengthKey, onStart, savedGame, onResume, theme, productCount,
+}) {
+  const resumeRound = savedGame ? savedGame.events.filter(e => e.type === 'pick').length : 0;
 
   const inputStyle = {
     width: '100%',
@@ -86,9 +90,22 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
         </p>
       </div>
 
+      {savedGame && (
+        <motion.button
+          className="resume-btn"
+          onClick={onResume}
+          whileTap={{ scale: 0.97 }}
+          style={{ color: theme.text, borderColor: theme.accent }}
+        >
+          Carry on {savedGame.userName}'s game
+          <span>{resumeRound} rounds in</span>
+        </motion.button>
+      )}
+
       {/* Name input */}
       <input
         type="text"
+        aria-label="Your name"
         placeholder="Enter your name..."
         value={userName}
         maxLength={30}
@@ -105,6 +122,29 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
         }}
       />
 
+      {/* Game length */}
+      <div className="length-picker" role="radiogroup" aria-label="Game length">
+        {LENGTHS.map(l => {
+          const on = l.key === lengthKey;
+          return (
+            <button
+              key={l.key}
+              role="radio"
+              aria-checked={on}
+              onClick={() => setLengthKey(l.key)}
+              style={{
+                background: on ? theme.accent : theme.card,
+                color: on ? 'white' : theme.text,
+                borderColor: on ? theme.accent : 'rgba(255,255,255,0.6)',
+              }}
+            >
+              {l.label}
+              <span>{roundsFor(l.key, productCount)} rounds</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Start button */}
       <motion.button
         onClick={() => userName.trim() && onStart()}
@@ -117,17 +157,14 @@ export default function WelcomeScreen({ userName, setUserName, onStart, theme, p
 
       {/* Info */}
       <p style={{
-        marginTop: '24px',
+        marginTop: '20px',
         fontSize: '13px',
+        lineHeight: 1.5,
         color: theme.text,
-        opacity: 0.4,
+        opacity: 0.75,
         fontWeight: 600,
       }}>
-        {productCount} lollies to rank
-      </p>
-
-      <p style={{ fontSize: '12px', color: theme.text, opacity: 0.4, marginTop: '6px' }}>
-        Change theme or toggle music with the buttons above
+        {productCount} Kiwi lollies to rank. Haven't tried one? Set it aside and the game gets shorter.
       </p>
     </motion.div>
   );

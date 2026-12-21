@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs></defs><ellipse cx="100" cy="168" rx="70" ry="10" fill="#000" opacity=".08"/><g transform="translate(70 70) rotate(-20)">
+    <path d="M-44 -14 l18 14 l-18 14 z M44 -14 l-18 14 l18 14z" fill="#ff5a7a" opacity=".55"/>
+    <ellipse rx="28" ry="20" fill="#ff5a7a"/><ellipse rx="28" ry="20" fill="#fff" opacity=".18"/>
+    <ellipse cx="-9" cy="-8" rx="10" ry="4" fill="#fff" opacity=".6"/></g><g transform="translate(132 80) rotate(15)">
+    <path d="M-44 -14 l18 14 l-18 14 z M44 -14 l-18 14 l18 14z" fill="#ffb42b" opacity=".55"/>
+    <ellipse rx="28" ry="20" fill="#ffb42b"/><ellipse rx="28" ry="20" fill="#fff" opacity=".18"/>
+    <ellipse cx="-9" cy="-8" rx="10" ry="4" fill="#fff" opacity=".6"/></g><g transform="translate(98 130) rotate(-5)">
+    <path d="M-44 -14 l18 14 l-18 14 z M44 -14 l-18 14 l18 14z" fill="#9b5bff" opacity=".55"/>
+    <ellipse rx="28" ry="20" fill="#9b5bff"/><ellipse rx="28" ry="20" fill="#fff" opacity=".18"/>
+    <ellipse cx="-9" cy="-8" rx="10" ry="4" fill="#fff" opacity=".6"/></g><g transform="translate(150 140) rotate(30)">
+    <path d="M-44 -14 l18 14 l-18 14 z M44 -14 l-18 14 l18 14z" fill="#33c27a" opacity=".55"/>
+    <ellipse rx="28" ry="20" fill="#33c27a"/><ellipse rx="28" ry="20" fill="#fff" opacity=".18"/>
+    <ellipse cx="-9" cy="-8" rx="10" ry="4" fill="#fff" opacity=".6"/></g></svg>

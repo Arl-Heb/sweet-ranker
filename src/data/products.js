@@ -38,6 +38,34 @@ export const PRODUCTS = [
   { id: 33, name: 'TNT Lollies',          image: '/lollies/tnt-lollies.jpg' },
   { id: 34, name: "Werther's Original",   image: '/lollies/werthers.jpg' },
   { id: 35, name: 'Arleia',              image: '/lollies/Arleia.png' },
+  { id: 36, name: 'Jet Planes',           image: '/lollies/jet-planes.svg' },
+  { id: 37, name: 'Pinky',                image: '/lollies/pinky.svg' },
+  { id: 38, name: 'Perky Nana',           image: '/lollies/perky-nana.svg' },
+  { id: 39, name: 'Buzz Bar',             image: '/lollies/buzz-bar.svg' },
+  { id: 40, name: 'Moro',                 image: '/lollies/moro.svg' },
+  { id: 41, name: 'Crunchie',             image: '/lollies/crunchie.svg' },
+  { id: 42, name: 'Peanut Slab',          image: '/lollies/peanut-slab.svg' },
+  { id: 43, name: 'K Bar',                image: '/lollies/k-bar.svg' },
+  { id: 44, name: 'Sparkles',             image: '/lollies/sparkles.svg' },
+  { id: 45, name: 'Snifters',             image: '/lollies/snifters.svg' },
+  { id: 46, name: 'Minties',              image: '/lollies/minties.svg' },
+  { id: 47, name: 'Pebbles',              image: '/lollies/pebbles.svg' },
+  { id: 48, name: 'Fizzers',              image: '/lollies/fizzers.svg' },
+  { id: 49, name: 'Wicked Fizz',          image: '/lollies/wicked-fizz.svg' },
+  { id: 50, name: 'Clinkers',             image: '/lollies/clinkers.svg' },
+  { id: 51, name: 'Jelly Tip',            image: '/lollies/jelly-tip.svg' },
+  { id: 52, name: 'Hokey Pokey',          image: '/lollies/hokey-pokey.svg' },
+  { id: 53, name: 'Coconut Ice',          image: '/lollies/coconut-ice.svg' },
+  { id: 54, name: 'Russian Fudge',        image: '/lollies/russian-fudge.svg' },
+  { id: 55, name: 'Sherbet Dip',          image: '/lollies/sherbet.svg' },
+  { id: 56, name: 'Jelly Babies',         image: '/lollies/jelly-babies.svg' },
+  { id: 57, name: 'Pineapple Chunks',     image: '/lollies/pineapple-chunks.svg' },
+  { id: 58, name: 'Sour Worms',           image: '/lollies/sour-worms.svg' },
+  { id: 59, name: 'Scorched Almonds',     image: '/lollies/scorched-almonds.svg' },
+  { id: 60, name: 'Chocolate Raisins',    image: '/lollies/chocolate-raisins.svg' },
+  { id: 61, name: 'Toffee Apple',         image: '/lollies/toffee-apple.svg' },
+  { id: 62, name: 'Candyfloss',           image: '/lollies/candyfloss.svg' },
+  { id: 63, name: 'Cola Bottles',         image: '/lollies/cola-bottles.svg' },
 ];
 
 // ─── Pastel Colour Themes ──────────────────────────────────────────────────────
@@ -105,6 +133,15 @@ export const THEMES = [
   },
 ];
 
-// How many head-to-head rounds before showing results
-// ~2.5× the product count gives a good ranking without being too long
-export const TOTAL_MATCHES = Math.ceil(PRODUCTS.length * 2.5);
+// Game lengths, as rounds per lolly still in the game. More rounds give a
+// steadier ranking. Marking a lolly as never tried shortens the game.
+export const LENGTHS = [
+  { key: 'quick',    label: 'Quick',    perLolly: 1.2 },
+  { key: 'standard', label: 'Standard', perLolly: 2 },
+  { key: 'thorough', label: 'Thorough', perLolly: 3 },
+];
+
+export function roundsFor(lengthKey, lollyCount) {
+  const length = LENGTHS.find(l => l.key === lengthKey) ?? LENGTHS[1];
+  return Math.ceil(lollyCount * length.perLolly);
+}

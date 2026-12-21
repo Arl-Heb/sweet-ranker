@@ -17,13 +17,30 @@ export function calcElo(elos, winnerId, loserId) {
 
 const isArleia = p => p.name === 'Arleia' || p.image.includes('Arleia');
 
+export function pairKey(idA, idB) {
+  return idA < idB ? `${idA}|${idB}` : `${idB}|${idA}`;
+}
+
+// Rebuilds the ratings from the list of picks, so undoing a pick is just
+// dropping it from the list
+export function replayElos(products, picks) {
+  let elos = initElos(products);
+  for (const { winner, loser } of picks) {
+    if (elos[winner] !== undefined && elos[loser] !== undefined) {
+      elos = calcElo(elos, winner, loser);
+    }
+  }
+  return elos;
+}
+
 // Returns the next pair to compare.
 // Guarantees every product reaches the minimum appearance count before any
 // product gets extra appearances. Arleia is excluded until halfway through.
 export function getNextPair(products, elos, history, matchCount, totalMatches) {
   // Exclude Arleia until 50 % of rounds are done
-  const eligible = matchCount < totalMatches * 0.5
-    ? products.filter(p => !isArleia(p))
+  const withoutArleia = products.filter(p => !isArleia(p));
+  const eligible = matchCount < totalMatches * 0.5 && withoutArleia.length >= 2
+    ? withoutArleia
     : products;
 
   // Count individual product appearances across all history entries
@@ -45,7 +62,7 @@ export function getNextPair(products, elos, history, matchCount, totalMatches) {
   history.forEach(key => { playCounts[key] = (playCounts[key] || 0) + 1; });
 
   function notOverplayed(a, b) {
-    const key = [a.id, b.id].sort().join('|');
+    const key = pairKey(a.id, b.id);
     return (playCounts[key] || 0) < 2;
   }
 

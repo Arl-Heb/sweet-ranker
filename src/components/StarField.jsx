@@ -383,8 +383,11 @@ export default function StarField() {
 
     // ── Candy objects ─────────────────────────────────────────────────────────
     const all = [];
+    // Phones get half as many, which keeps scrolling and swiping smooth
+    const density = Math.min(W, H) < 700 ? 0.5 : 1;
     const add = (fn, n, sMin, sMax) => {
-      for (let i = 0; i < n; i++) all.push(scatter(fn(), sMin + Math.random() * (sMax - sMin)));
+      const count = Math.max(1, Math.round(n * density));
+      for (let i = 0; i < count; i++) all.push(scatter(fn(), sMin + Math.random() * (sMax - sMin)));
     };
 
     add(makeSwirlLolly,   20, 1.1, 2.2);
@@ -422,7 +425,8 @@ export default function StarField() {
       { r: [22, 16, 20], spd: [0.22, 0.18, 0.20], off: [0.5,  1.5,  3   ] },
     ];
 
-    let animId;
+    const BASE_INTENSITY = [10, 8, 7, 6, 7];
+    let animId = null;
     const animate = () => {
       animId = requestAnimationFrame(animate);
       const t = Date.now() * 0.001;
@@ -435,8 +439,7 @@ export default function StarField() {
           o.r[1] * Math.sin(t * o.spd[1] + o.off[1]),
           o.r[2] * Math.cos(t * o.spd[2] + o.off[2]),
         );
-        l.intensity = (lights[i === 0 ? 0 : i - 1].intensity * 0 + [10, 8, 7, 6, 7][i]) +
-                      2.5 * Math.sin(t * (0.55 + i * 0.12) + i);
+        l.intensity = BASE_INTENSITY[i] + 2.5 * Math.sin(t * (0.55 + i * 0.12) + i);
       });
 
       // Float and rotate every candy
@@ -460,6 +463,17 @@ export default function StarField() {
     };
     animate();
 
+    // Stop drawing while the tab is hidden to save battery
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      } else if (animId === null) {
+        animate();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const onResize = () => {
       const W = window.innerWidth, H = window.innerHeight;
       camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -470,6 +484,7 @@ export default function StarField() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
       all.forEach(obj => obj.traverse(c => { if (c.isMesh) { c.geometry.dispose(); c.material.dispose(); } }));
       spGeo.dispose(); spMat.dispose(); renderer.dispose();
       if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);

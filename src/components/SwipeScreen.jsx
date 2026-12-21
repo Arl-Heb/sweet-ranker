@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 
-export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, userName, theme }) {
+export default function SwipeScreen({
+  pair, round, totalRounds, canUndo, canSkip, canFinishEarly, skippedCount,
+  onPick, onNeverTried, onUndo, onFinishEarly, userName, theme,
+}) {
   const [chosen,    setChosen]    = useState(null); // null | 'left' | 'right'
   const [animating, setAnimating] = useState(false);
   const [pairKey,   setPairKey]   = useState(0);
 
   const [left, right] = pair;
-  const progress = (matchCount / totalMatches) * 100;
+  const progress = Math.min(100, (round / totalRounds) * 100);
 
   const panX = useMotionValue(0);
 
@@ -33,13 +36,39 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
     setChosen(side);
     animate(panX, 0, { duration: 0.18 });
     setTimeout(() => {
-      // left picked → pair[0] wins → 'right'; right picked → pair[1] wins → 'left'
-      onSwipe(side === 'left' ? 'right' : 'left');
+      onPick(side === 'left' ? left.id : right.id);
       setPairKey(k => k + 1);
       setChosen(null);
       setAnimating(false);
     }, 480);
   }
+
+  function handleNeverTried(product) {
+    if (animating || !canSkip) return;
+    onNeverTried(product.id);
+    setPairKey(k => k + 1);
+  }
+
+  function handleUndo() {
+    if (animating || !canUndo) return;
+    onUndo();
+    setPairKey(k => k + 1);
+  }
+
+  // Arrow keys pick, Backspace or Z undoes. A ref keeps the listener current
+  // without re-adding it every render.
+  const keyHandler = useRef(null);
+  keyHandler.current = (e) => {
+    if (e.target.closest?.('input, textarea')) return;
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); handlePick('left'); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); handlePick('right'); }
+    if (e.key === 'Backspace' || e.key.toLowerCase() === 'z') { e.preventDefault(); handleUndo(); }
+  };
+  useEffect(() => {
+    const listener = (e) => keyHandler.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
 
   function handlePanEnd(_, info) {
     if (animating) return;
@@ -74,6 +103,9 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.9, marginBottom: '8px', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
           {userName}'s Rankings
         </div>
+        <div className="round-count" style={{ color: theme.text }} aria-live="polite">
+          Round {Math.min(round + 1, totalRounds)} of {totalRounds}
+        </div>
         <div style={{ width: '220px', height: '5px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', overflow: 'hidden', margin: '0 auto 7px' }}>
           <motion.div
             animate={{ width: `${progress}%` }}
@@ -85,7 +117,7 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
 
       {/* Swipe hint */}
       <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.9, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
-        Swipe or tap to pick
+        Swipe, tap or use the arrow keys
       </div>
 
       {/* Side-by-side cards with pan gesture */}
@@ -162,6 +194,32 @@ export default function SwipeScreen({ pair, matchCount, totalMatches, onSwipe, u
         <PickBtn label="This one →" color={theme.accent} onClick={() => handlePick('right')} disabled={animating} />
       </div>
 
+      {/* Never tried: takes a lolly out of the game instead of guessing */}
+      <div className="never-tried-row">
+        <button className="text-btn" style={{ color: theme.text }} onClick={() => handleNeverTried(left)} disabled={animating || !canSkip}>
+          Never tried {left.name}
+        </button>
+        <button className="text-btn" style={{ color: theme.text }} onClick={() => handleNeverTried(right)} disabled={animating || !canSkip}>
+          Never tried {right.name}
+        </button>
+      </div>
+
+      <div className="swipe-footer">
+        <button className="chip-btn" style={{ color: theme.text }} onClick={handleUndo} disabled={animating || !canUndo}>
+          ↶ Undo
+        </button>
+        {canFinishEarly && (
+          <button className="chip-btn" style={{ color: theme.text }} onClick={onFinishEarly} disabled={animating}>
+            See results now
+          </button>
+        )}
+      </div>
+      {skippedCount > 0 && (
+        <div className="skipped-note" style={{ color: theme.text }}>
+          {skippedCount} {skippedCount === 1 ? 'lolly' : 'lollies'} set aside as never tried
+        </div>
+      )}
+
       </div>{/* end frosted panel */}
     </motion.div>
   );
@@ -177,7 +235,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       onClick={onClick}
       transition={{ duration: 0.22 }}
       style={{
-        width: 'clamp(148px, 42vw, 182px)',
+        width: 'clamp(128px, 37vw, 182px)',
         borderRadius: '22px',
         background: 'rgba(255,255,255,0.85)',
         backdropFilter: 'blur(14px)',
@@ -258,8 +316,8 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       )}
 
       <div className="lolly-img-frame" style={{
-        width: 'clamp(108px, 30vw, 135px)',
-        height: 'clamp(108px, 30vw, 135px)',
+        width: 'clamp(96px, 27vw, 135px)',
+        height: 'clamp(96px, 27vw, 135px)',
         borderColor: theme.border,
         flexShrink: 0,
       }}>
