@@ -1,6 +1,12 @@
 # Sweet Ranker
 
-Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat. After about 88 rounds, an Elo rating (the same system used for chess rankings) sorts all 35 into your personal top list.
+Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat, and at the end all 63 are sorted into your personal top list and tier list.
+
+- Pick a Quick, Standard or Thorough game
+- Haven't tried one? Set it aside and the game gets shorter
+- Undo a pick, or use the arrow keys (Backspace or Z undoes)
+- A game in progress survives a refresh
+- Share your top 10 as a picture, or copy it as text
 
 Built with React, Vite and Three.js (for the star background), with optional Supabase to save results. The chiptune music is generated in the browser with the Web Audio API, so there are no audio files.
 
@@ -49,11 +55,15 @@ alter table rankings
 
 ## How the matchups are picked
 
-`src/lib/elo.js` makes sure every lolly appears a fair number of times before any of them gets extra rounds, prefers pairs with close ratings (those comparisons tell you the most), and never shows the same pair more than twice.
+`src/lib/elo.js` keeps a running Elo rating (the system used for chess) to choose the next pair. It makes sure every lolly appears a fair number of times before any of them gets extra rounds, prefers pairs with close ratings (those comparisons tell you the most), and never shows the same pair more than twice.
+
+## How the final ranking works
+
+Elo depends on the order of the picks, so the final list comes from `src/lib/ranking.js` instead. It fits a Bradley-Terry model to every pick at once, which gives the same answer whatever order you made them in. Scores are shown on the Elo scale, where 1000 is average.
 
 ## Adding a lolly
 
-1. Put the image in `public/lollies/` (about 600px square is plenty, since cards show it at 200px)
+1. Put the image in `public/lollies/` (a photo about 600px square, or an SVG)
 2. Add an entry to `PRODUCTS` in `src/data/products.js` with the next `id`, a `name` and the `image` path
 
-The number of rounds updates automatically (2.5 times the number of lollies).
+The number of rounds updates automatically (1.2, 2 or 3 times the number of lollies, depending on the game length).

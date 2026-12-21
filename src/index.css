@@ -35,6 +35,307 @@ button {
 }
 
 button:active { transform: scale(0.96); }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Layout */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  transition: background 0.55s ease;
+  font-family: var(--font-body);
+  position: relative;
+  overflow: hidden;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 16px 16px;
+  overflow-y: auto;
+}
+/* Centre the screen when it fits, scroll from the top when it doesn't */
+.app-main > * { margin-block: auto; }
+
+.theme-label {
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.6;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* Swipe screen extras */
+.round-count {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.8;
+  letter-spacing: 0.3px;
+}
+
+.never-tried-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 14px;
+}
+
+.text-btn {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 6px 4px;
+}
+.text-btn:disabled { opacity: 0.35; }
+
+.swipe-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.chip-btn {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+}
+.chip-btn:disabled { opacity: 0.4; }
+
+.skipped-note {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* Welcome screen extras */
+.resume-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  border: 2px dashed;
+  background: rgba(255,255,255,0.7);
+  font-weight: 800;
+  font-size: 15px;
+}
+.resume-btn span { font-size: 12px; opacity: 0.7; }
+
+.length-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.length-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 2px solid;
+  font-weight: 800;
+  font-size: 15px;
+  transition: background 0.2s, color 0.2s;
+}
+.length-picker button span { font-size: 11px; font-weight: 700; opacity: 0.8; }
+
+/* Results */
+.results {
+  width: 100%;
+  max-width: 400px;
+}
+
+.results-head { text-align: center; margin-bottom: 14px; }
+
+.results-kicker {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin-bottom: 10px;
+  text-shadow: 0 1px 6px rgba(255,255,255,0.5);
+}
+
+.winner-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.9);
+  border: 2.5px solid;
+}
+
+.view-switch {
+  display: flex;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.45);
+}
+.view-switch button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+}
+
+ol.rank-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(46vh, 420px);
+  padding-right: 2px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 1.5px solid;
+  backdrop-filter: blur(10px);
+}
+
+.rank-num {
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.score-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+}
+
+.tier-row {
+  display: flex;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.75);
+}
+
+.tier-label {
+  width: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.tier-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+}
+
+.tier-item {
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.tier-item span {
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.never-tried {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.5);
+  font-size: 13px;
+}
+.never-tried summary { font-weight: 800; cursor: pointer; }
+.never-tried p { margin-top: 6px; line-height: 1.5; opacity: 0.85; }
+
+.link-btn {
+  text-decoration: underline;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.results-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.primary-btn {
+  padding: 16px;
+  border-radius: 16px;
+  color: white;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.4px;
+}
+.primary-btn:disabled { opacity: 0.7; }
+
+.secondary-btn {
+  padding: 13px 16px;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 14px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+  backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
 
 /* Scrollable result list */
 .rank-list {
@@ -101,22 +402,5 @@ button:active { transform: scale(0.96); }
   .ctrl-bar { top: 8px; right: 8px; }
 }
 
-@media (max-width: 360px) {
-  /* Extra-small phones: shrink progress bar */
-  .progress-bar-track { width: 180px !important; }
-}
 
-/* Swipe label stamps */
-.stamp {
-  position: absolute;
-  top: 24px;
-  padding: 7px 18px;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-size: 22px;
-  letter-spacing: 1px;
-  border: 3.5px solid rgba(255,255,255,0.6);
-  pointer-events: none;
-}
-.stamp-win  { left: 16px;  background: rgba(80,220,140,0.95); color: white; transform: rotate(-14deg); }
-.stamp-nope { right: 16px; background: rgba(255,70,90,0.95);  color: white; transform: rotate(14deg); }
+.rank-row, .tier-row { flex-shrink: 0; }

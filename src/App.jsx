@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { PRODUCTS, THEMES, TOTAL_MATCHES } from './data/products';
-import { initElos, calcElo, getNextPair, getRanking } from './lib/elo';
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import { PRODUCTS, THEMES, LENGTHS, roundsFor } from './data/products';
+import { replayElos, getNextPair, pairKey } from './lib/elo';
+import { rankProducts } from './lib/ranking';
 import { saveResults, isConfigured } from './lib/supabase';
+import { loadGame, storeGame, clearGame } from './lib/savedGame';
 import { MusicPlayer } from './lib/music';
 import WelcomeScreen from './components/WelcomeScreen';
 import SwipeScreen from './components/SwipeScreen';
@@ -10,26 +12,58 @@ import ResultsScreen from './components/ResultsScreen';
 // Three.js is most of the bundle, so the background loads after the app is on screen
 const StarField = lazy(() => import('./components/StarField'));
 
-function randomStartPair() {
-  // Arleia is excluded until halfway, so filter it from the initial pair too
-  const eligible = PRODUCTS.filter(p => p.name !== 'Arleia' && !p.image.includes('Arleia'));
-  const s = [...eligible].sort(() => Math.random() - 0.5);
+const MIN_LOLLIES = 4;
+const byId = new Map(PRODUCTS.map(p => [p.id, p]));
+const isArleia = p => p.name === 'Arleia';
+
+function shuffle(list) {
+  return [...list].sort(() => Math.random() - 0.5);
+}
+
+function randomStartPair(active) {
+  // Arleia is held back until halfway, so leave it out of the first pair too
+  const eligible = active.filter(p => !isArleia(p));
+  const s = shuffle(eligible.length >= 2 ? eligible : active);
   return [s[0], s[1]];
 }
 
+// A game is a list of events: picks and "never tried" skips. Undo drops the
+// last one, and everything else is worked out from the list.
+function summarise(events) {
+  const picks = events.filter(e => e.type === 'pick');
+  const skipped = new Set(events.filter(e => e.type === 'skip').map(e => e.id));
+  const active = PRODUCTS.filter(p => !skipped.has(p.id));
+  return { picks, skipped, active };
+}
+
+function nextPair(active, picks, total) {
+  const elos = replayElos(PRODUCTS, picks);
+  const history = picks.map(p => pairKey(p.winner, p.loser));
+  return getNextPair(active, elos, history, picks.length, total);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
 export default function App() {
-  const [themeIdx, setThemeIdx] = useState(0);
-  const [phase,    setPhase]    = useState('welcome'); // 'welcome' | 'swiping' | 'results'
-  const [userName, setUserName] = useState('');
-  const [elos,     setElos]     = useState(() => initElos(PRODUCTS));
-  const [history,  setHistory]  = useState([]);
-  const [matchCount, setMatchCount] = useState(0);
-  const [pair,     setPair]     = useState(randomStartPair);
-  const [musicOn,  setMusicOn]  = useState(false);
-  const [saved,    setSaved]    = useState(null); // null | 'saving' | 'saved' | 'error'
+  const [themeIdx,  setThemeIdx]  = useState(0);
+  const [phase,     setPhase]     = useState('welcome'); // 'welcome' | 'swiping' | 'results'
+  const [userName,  setUserName]  = useState('');
+  const [lengthKey, setLengthKey] = useState('standard');
+  const [events,    setEvents]    = useState([]);
+  const [pair,      setPair]      = useState(() => randomStartPair(PRODUCTS));
+  const [result,    setResult]    = useState(null);
+  const [musicOn,   setMusicOn]   = useState(false);
+  const [saved,     setSaved]     = useState(null); // null | 'saving' | 'saved' | 'error'
+  const [savedGame, setSavedGame] = useState(loadGame);
+  const [calm]                    = useState(prefersReducedMotion);
 
   const musicRef = useRef(new MusicPlayer());
   const theme    = THEMES[themeIdx];
+
+  const { picks, skipped, active } = useMemo(() => summarise(events), [events]);
+  const total = roundsFor(lengthKey, active.length);
 
   // Sync CSS variables whenever theme changes
   useEffect(() => {
@@ -40,65 +74,110 @@ export default function App() {
     r.setProperty('--text-dark',    theme.text);
   }, [theme]);
 
-  // Preload all product images on mount so cards appear instantly during swiping
+  // Preload the lolly images once the game starts so cards appear instantly
   useEffect(() => {
+    if (phase !== 'swiping') return;
     PRODUCTS.forEach(p => { const img = new window.Image(); img.src = p.image; });
-  }, []);
+  }, [phase]);
+
+  // Keep the game in progress so a refresh can pick it up again
+  useEffect(() => {
+    if (phase !== 'swiping') return;
+    storeGame({ userName, lengthKey, themeIdx, events, pair: pair.map(p => p.id) });
+  }, [phase, userName, lengthKey, themeIdx, events, pair]);
 
   // Clean up music on unmount
   useEffect(() => {
-    return () => musicRef.current.stop();
+    const player = musicRef.current;
+    return () => player.stop();
   }, []);
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
-  function handleSwipe(direction) {
-    const [cardA, cardB] = pair;
-    const [wId, lId]     = direction === 'right'
-      ? [cardA.id, cardB.id]
-      : [cardB.id, cardA.id];
-
-    const newElos    = calcElo(elos, wId, lId);
-    const key        = [cardA.id, cardB.id].sort().join('|');
-    const newHistory = [...history, key];
-    const newCount   = matchCount + 1;
-
-    setElos(newElos);
-    setHistory(newHistory);
-    setMatchCount(newCount);
-
-    if (newCount >= TOTAL_MATCHES) {
-      setPhase('results');
-      if (isConfigured) {
-        setSaved('saving');
-        const ranking = getRanking(PRODUCTS, newElos);
-        saveResults(userName, ranking, newElos).then(({ error }) => {
-          setSaved(error ? 'error' : 'saved');
-        });
-      }
-    } else {
-      setPair(getNextPair(PRODUCTS, newElos, newHistory, newCount, TOTAL_MATCHES));
+  function finish(finalEvents) {
+    const { picks: finalPicks, active: finalActive } = summarise(finalEvents);
+    const ranked = rankProducts(finalActive, finalPicks);
+    setResult(ranked);
+    setPhase('results');
+    clearGame();
+    setSavedGame(null);
+    if (isConfigured) {
+      setSaved('saving');
+      saveResults(userName, ranked.ranking, ranked.scores).then(({ error }) => {
+        setSaved(error ? 'error' : 'saved');
+      });
     }
   }
 
+  function advance(newEvents) {
+    const s = summarise(newEvents);
+    const newTotal = roundsFor(lengthKey, s.active.length);
+    setEvents(newEvents);
+    if (s.picks.length >= newTotal) {
+      finish(newEvents);
+    } else {
+      setPair(nextPair(s.active, s.picks, newTotal));
+    }
+  }
+
+  function handlePick(winnerId) {
+    const [a, b] = pair;
+    const loserId = winnerId === a.id ? b.id : a.id;
+    advance([...events, { type: 'pick', winner: winnerId, loser: loserId, pair: [a.id, b.id] }]);
+  }
+
+  function handleNeverTried(id) {
+    if (active.length <= MIN_LOLLIES) return;
+    advance([...events, { type: 'skip', id, pair: pair.map(p => p.id) }]);
+  }
+
+  function handleUndo() {
+    if (events.length === 0) return;
+    const last = events[events.length - 1];
+    setEvents(events.slice(0, -1));
+    setPair(last.pair.map(id => byId.get(id)));
+  }
+
+  function handleFinishEarly() {
+    finish(events);
+  }
+
   async function handleSave() {
+    if (!result) return;
     setSaved('saving');
-    const ranking = getRanking(PRODUCTS, elos);
-    const { error } = await saveResults(userName, ranking, elos);
+    const { error } = await saveResults(userName, result.ranking, result.scores);
     setSaved(error ? 'error' : 'saved');
   }
 
   function handleStart() {
+    clearGame();
+    setSavedGame(null);
+    setEvents([]);
+    setPair(randomStartPair(PRODUCTS));
+    setPhase('swiping');
+  }
+
+  function handleResume() {
+    const game = savedGame;
+    const restoredPair = game.pair.map(id => byId.get(id));
+    if (restoredPair.length !== 2 || restoredPair.some(p => !p)) {
+      clearGame();
+      setSavedGame(null);
+      return;
+    }
+    setUserName(game.userName);
+    if (LENGTHS.some(l => l.key === game.lengthKey)) setLengthKey(game.lengthKey);
+    if (THEMES[game.themeIdx]) setThemeIdx(game.themeIdx);
+    setEvents(game.events.filter(e => byId.has(e.id ?? e.winner)));
+    setPair(restoredPair);
     setPhase('swiping');
   }
 
   function handleRestart() {
     setPhase('welcome');
-    setElos(initElos(PRODUCTS));
-    setHistory([]);
-    setMatchCount(0);
-    setPair(randomStartPair());
-    setUserName('');
+    setEvents([]);
+    setResult(null);
+    setPair(randomStartPair(PRODUCTS));
     setSaved(null);
   }
 
@@ -119,19 +198,13 @@ export default function App() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      height: '100vh',
-      background: theme.bg,
-      transition: 'background 0.55s ease',
-      fontFamily: 'var(--font-body)',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-      {/* Three.js animated background */}
-      <Suspense fallback={null}>
-        <StarField />
-      </Suspense>
+    <div className="app-shell" style={{ background: theme.bg }}>
+      {/* Three.js animated background, left out for people who turn motion off */}
+      {!calm && (
+        <Suspense fallback={null}>
+          <StarField />
+        </Suspense>
+      )}
 
       {/* Subtle dark veil to push Three.js into the background */}
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
@@ -140,21 +213,24 @@ export default function App() {
       <div className="ctrl-bar">
         <button
           className="ctrl-btn"
+          aria-label={musicOn ? 'Turn music off' : 'Turn music on'}
+          aria-pressed={musicOn}
           title={musicOn ? 'Mute music' : 'Play music'}
           onClick={toggleMusic}
           style={{ flexDirection: 'column', gap: '1px', fontSize: '13px', lineHeight: 1 }}
         >
-          <span style={{ fontSize: '15px' }}>♫</span>
-          <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.5px', opacity: 0.7 }}>
+          <span aria-hidden="true" style={{ fontSize: '15px' }}>♫</span>
+          <span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.5px', opacity: 0.7 }}>
             {musicOn ? 'ON' : 'OFF'}
           </span>
         </button>
         <button
           className="ctrl-btn"
+          aria-label={`Change colour theme (now ${theme.name})`}
           title={`Theme: ${theme.name}`}
           onClick={toggleTheme}
         >
-          <span style={{
+          <span aria-hidden="true" style={{
             display: 'inline-block',
             width: '20px',
             height: '20px',
@@ -166,61 +242,49 @@ export default function App() {
         </button>
       </div>
 
-      {/* Theme label (briefly shown on change) */}
-      <div style={{
-        position: 'fixed',
-        top: 68,
-        right: 14,
-        fontSize: '11px',
-        fontWeight: 700,
-        color: theme.text,
-        opacity: 0.5,
-        zIndex: 200,
-        pointerEvents: 'none',
-      }}>
+      <div className="theme-label" style={{ color: theme.text }}>
         {theme.name}
       </div>
 
-      {/* Main content */}
-      <div style={{
-        position: 'relative',
-        zIndex: 1,
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-        paddingTop: '56px',
-        paddingBottom: '8px',
-        overflowY: 'auto',
-      }}>
+      <main className="app-main">
         {phase === 'welcome' && (
           <WelcomeScreen
             userName={userName}
             setUserName={setUserName}
+            lengthKey={lengthKey}
+            setLengthKey={setLengthKey}
             onStart={handleStart}
+            savedGame={savedGame}
+            onResume={handleResume}
             theme={theme}
             productCount={PRODUCTS.length}
-            totalMatches={TOTAL_MATCHES}
           />
         )}
 
         {phase === 'swiping' && (
           <SwipeScreen
             pair={pair}
-            matchCount={matchCount}
-            totalMatches={TOTAL_MATCHES}
-            onSwipe={handleSwipe}
+            round={picks.length}
+            totalRounds={total}
+            canUndo={events.length > 0}
+            canSkip={active.length > MIN_LOLLIES}
+            canFinishEarly={picks.length >= active.length}
+            skippedCount={skipped.size}
+            onPick={handlePick}
+            onNeverTried={handleNeverTried}
+            onUndo={handleUndo}
+            onFinishEarly={handleFinishEarly}
             userName={userName}
             theme={theme}
           />
         )}
 
-        {phase === 'results' && (
+        {phase === 'results' && result && (
           <ResultsScreen
-            ranking={getRanking(PRODUCTS, elos)}
-            elos={elos}
+            ranking={result.ranking}
+            scores={result.scores}
+            neverTried={PRODUCTS.filter(p => skipped.has(p.id))}
+            rounds={picks.length}
             userName={userName}
             theme={theme}
             saved={saved}
@@ -228,7 +292,7 @@ export default function App() {
             onRestart={handleRestart}
           />
         )}
-      </div>
+      </main>
     </div>
   );
 }

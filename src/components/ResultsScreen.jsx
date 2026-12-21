@@ -1,175 +1,171 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { isConfigured } from '../lib/supabase';
+import { toTiers } from '../lib/ranking';
+import { drawShareImage, shareImage } from '../lib/shareImage';
 
-const MEDAL_COLORS  = ['#E8A800', '#9AAABB', '#C07840'];
-const MEDAL_LABELS  = ['#1', '#2', '#3'];
+const MEDAL_COLORS = ['#E8A800', '#9AAABB', '#C07840'];
+const TIER_COLORS  = { S: '#FF4F7B', A: '#FF9F2E', B: '#F5CF2B', C: '#5FCB6F', D: '#58A6FF' };
 
 export default function ResultsScreen({
-  ranking, elos, userName, theme, saved, onSave, onRestart,
+  ranking, scores, neverTried, rounds, userName, theme, saved, onSave, onRestart,
 }) {
-  const [copied, setCopied] = useState(false);
+  const [view,    setView]    = useState('list'); // 'list' | 'tiers'
+  const [copied,  setCopied]  = useState(false);
+  const [sharing, setSharing] = useState(null);   // null | 'working' | 'done' | 'error'
 
   function copyResults() {
     const text =
       `${userName}'s Lolly Rankings\n\n` +
-      ranking.map((p, i) => `${i + 1}. ${p.name} (${elos[p.id]} pts)`).join('\n') +
-      '\n\n— Lolly Ranker';
+      ranking.map((p, i) => `${i + 1}. ${p.name}`).join('\n') +
+      '\n\nLolly Ranker';
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2400);
     });
   }
 
-  const cardStyle = (i) => ({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '11px 14px',
-    borderRadius: '16px',
-    background: i === 0
-      ? `linear-gradient(135deg, ${theme.accent}22, ${theme.border}33)`
-      : theme.card,
-    backdropFilter: 'blur(10px)',
-    border: i === 0
-      ? `1.5px solid ${theme.accent}55`
-      : '1.5px solid rgba(255,255,255,0.55)',
-  });
+  async function handleShare() {
+    setSharing('working');
+    try {
+      const blob = await drawShareImage({ ranking, userName, theme });
+      const safeName = userName.trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'my';
+      const outcome = await shareImage(blob, `${safeName}-lolly-rankings.png`);
+      setSharing(outcome === 'cancelled' ? null : 'done');
+      setTimeout(() => setSharing(null), 2400);
+    } catch {
+      setSharing('error');
+    }
+  }
+
+  const winner = ranking[0];
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      style={{ width: '100%', maxWidth: '350px' }}
+      className="results"
     >
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-        <motion.div
-          animate={{ scale: [1, 1.1, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2 }}
-          style={{ marginBottom: '8px', display: 'inline-block' }}
-        >
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <path d="M24 4l5.5 11.2 12.3 1.8-8.9 8.7 2.1 12.2L24 32.1l-11 5.8 2.1-12.2-8.9-8.7 12.3-1.8z"
-              fill={theme.accent} opacity="0.88"/>
-            <path d="M24 4l5.5 11.2 12.3 1.8-8.9 8.7 2.1 12.2L24 32.1l-11 5.8 2.1-12.2-8.9-8.7 12.3-1.8z"
-              fill="white" opacity="0.15"/>
-          </svg>
-        </motion.div>
-        <h2 style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: '28px',
-          color: theme.accent,
-          marginBottom: '2px',
-          textShadow: `0 2px 10px ${theme.accent}44`,
-        }}>
-          {userName}'s Results!
-        </h2>
-        <p style={{ fontSize: '13px', color: theme.text, opacity: 0.5, fontWeight: 600 }}>
-          Definitive lolly ranking
-        </p>
-      </div>
-
-      {/* Ranking list */}
-      <div
-        className="rank-list"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          marginBottom: '20px',
-          maxHeight: '340px',
-          paddingRight: '2px',
-        }}
-      >
-        {ranking.map((product, i) => (
+      {/* Header with the winner */}
+      <div className="results-head">
+        <div className="results-kicker" style={{ color: theme.text }}>
+          {userName}'s number one
+        </div>
+        {winner && (
           <motion.div
-            key={product.id}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.3 }}
-            style={cardStyle(i)}
+            className="winner-card"
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.15, type: 'spring', stiffness: 260, damping: 18 }}
+            style={{ borderColor: theme.accent, boxShadow: `0 10px 30px ${theme.accent}44` }}
           >
-            {/* Medal / number */}
-            {i < 3 ? (
-              <span style={{
-                fontSize: '13px',
-                fontWeight: 900,
-                color: MEDAL_COLORS[i],
-                minWidth: '32px',
-                textAlign: 'center',
-                textShadow: `0 1px 4px ${MEDAL_COLORS[i]}88`,
-                fontFamily: 'var(--font-display)',
-              }}>
-                {MEDAL_LABELS[i]}
-              </span>
-            ) : (
-              <span style={{
-                fontSize: '14px',
-                fontWeight: 800,
-                color: theme.text,
-                opacity: 0.4,
-                minWidth: '32px',
-                textAlign: 'center',
-              }}>
-                {i + 1}
-              </span>
-            )}
-
-            {/* Thumbnail */}
-            <div
-              className="lolly-img-frame"
-              style={{ width: '44px', height: '44px', borderColor: theme.border, flexShrink: 0 }}
-            >
-              <img
-                src={product.image}
-                alt={product.name}
-                loading="eager"
-                decoding="sync"
-                style={{ padding: '4px' }}
-                onError={e => { e.target.style.display = 'none'; }}
-              />
+            <div className="lolly-img-frame" style={{ width: 76, height: 76, borderColor: theme.border, borderWidth: 4 }}>
+              <img src={winner.image} alt="" style={{ padding: 6 }} />
             </div>
-
-            {/* Name */}
-            <div style={{ flex: 1, fontWeight: 800, fontSize: '14px', color: theme.text }}>
-              {product.name}
-            </div>
-
-            {/* Score badge */}
-            <div style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              color: theme.accent,
-              background: `${theme.accent}18`,
-              padding: '3px 9px',
-              borderRadius: '10px',
-              flexShrink: 0,
-            }}>
-              {elos[product.id]}
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: 24, color: theme.accent, lineHeight: 1.1 }}>
+                {winner.name}
+              </div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: theme.text, opacity: 0.7, marginTop: 4 }}>
+                Ranked from {rounds} rounds
+              </div>
             </div>
           </motion.div>
+        )}
+      </div>
+
+      {/* List / tiers switch */}
+      <div className="view-switch" role="tablist" aria-label="Results view">
+        {[['list', 'Full list'], ['tiers', 'Tier list']].map(([key, label]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            style={{
+              background: view === key ? theme.accent : 'transparent',
+              color: view === key ? 'white' : theme.text,
+            }}
+          >
+            {label}
+          </button>
         ))}
       </div>
 
+      {view === 'list' ? (
+        <ol className="rank-list">
+          {ranking.map((product, i) => (
+            <motion.li
+              key={product.id}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: Math.min(i, 15) * 0.035, duration: 0.3 }}
+              className="rank-row"
+              style={{
+                background: i === 0 ? 'rgba(255,255,255,0.95)' : theme.card,
+                borderColor: i === 0 ? theme.accent : 'rgba(255,255,255,0.55)',
+              }}
+            >
+              <span
+                className="rank-num"
+                style={{ color: i < 3 ? MEDAL_COLORS[i] : theme.text, opacity: i < 3 ? 1 : 0.55 }}
+              >
+                {i + 1}
+              </span>
+              <div className="lolly-img-frame" style={{ width: 44, height: 44, borderColor: theme.border, borderWidth: 3, flexShrink: 0 }}>
+                <img src={product.image} alt="" loading="lazy" style={{ padding: 4 }} />
+              </div>
+              <div style={{ flex: 1, fontWeight: 800, fontSize: 14, color: theme.text }}>
+                {product.name}
+              </div>
+              <div className="score-badge" style={{ color: theme.accent, background: `${theme.accent}18` }}>
+                {scores[product.id]}
+              </div>
+            </motion.li>
+          ))}
+        </ol>
+      ) : (
+        <div className="tier-list">
+          {toTiers(ranking).map(tier => (
+            <div key={tier.label} className="tier-row">
+              <div className="tier-label" style={{ background: TIER_COLORS[tier.label] }}>{tier.label}</div>
+              <div className="tier-items">
+                {tier.items.map(p => (
+                  <div key={p.id} className="tier-item" title={p.name}>
+                    <div className="lolly-img-frame" style={{ width: 52, height: 52, borderColor: theme.border, borderWidth: 3 }}>
+                      <img src={p.image} alt={p.name} loading="lazy" style={{ padding: 4 }} />
+                    </div>
+                    <span style={{ color: theme.text }}>{p.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {neverTried.length > 0 && (
+        <details className="never-tried" style={{ color: theme.text }}>
+          <summary>{neverTried.length} you've never tried</summary>
+          <p>{neverTried.map(p => p.name).join(', ')}</p>
+        </details>
+      )}
+
       {/* Auto-save status */}
       {isConfigured && (
-        <div style={{ textAlign: 'center', marginBottom: '12px', minHeight: '20px' }}>
+        <div style={{ textAlign: 'center', margin: '10px 0', minHeight: '20px' }} aria-live="polite">
           {saved === 'saving' && (
-            <span style={{ fontSize: '12px', fontWeight: 700, color: theme.text, opacity: 0.5 }}>Saving to database...</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: theme.text, opacity: 0.6 }}>Saving...</span>
           )}
           {saved === 'saved' && (
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#20c070' }}>Saved to database!</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#108a50' }}>Saved</span>
           )}
           {saved === 'error' && (
             <span style={{ fontSize: '12px', fontWeight: 700 }}>
-              <span style={{ color: '#e04060' }}>Save failed — </span>
-              <button
-                onClick={onSave}
-                style={{ color: theme.accent, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '12px' }}
-              >
-                retry
+              <span style={{ color: '#c0203f' }}>Couldn't save. </span>
+              <button onClick={onSave} className="link-btn" style={{ color: theme.accent }}>
+                Try again
               </button>
             </span>
           )}
@@ -177,43 +173,36 @@ export default function ResultsScreen({
       )}
 
       {/* Action buttons */}
-      <div style={{ display: 'flex', gap: '10px' }}>
+      <div className="results-actions">
         <motion.button
-          onClick={copyResults}
+          onClick={handleShare}
           whileTap={{ scale: 0.96 }}
-          style={{
-            flex: 1,
-            padding: '14px 18px',
-            borderRadius: '16px',
-            fontWeight: 800,
-            fontSize: '14px',
-            background: copied ? 'rgba(60,210,140,0.15)' : theme.btnBg,
-            color: copied ? '#20c070' : theme.text,
-            border: `1.5px solid ${copied ? 'rgba(60,210,140,0.4)' : 'rgba(255,255,255,0.55)'}`,
-            backdropFilter: 'blur(10px)',
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
+          disabled={sharing === 'working'}
+          className="primary-btn"
+          style={{ background: theme.accent, boxShadow: `0 6px 20px ${theme.accent}55` }}
         >
-          {copied ? 'Copied!' : 'Copy Results'}
+          {sharing === 'working' ? 'Making picture...' :
+           sharing === 'done'    ? 'Done!' :
+           sharing === 'error'   ? 'Try again' : 'Share picture'}
         </motion.button>
-
-        <motion.button
-          onClick={onRestart}
-          whileTap={{ scale: 0.96 }}
-          style={{
-            padding: '14px 24px',
-            borderRadius: '16px',
-            fontWeight: 800,
-            fontSize: '14px',
-            background: 'rgba(255,255,255,0.35)',
-            border: '1.5px solid rgba(255,255,255,0.55)',
-            backdropFilter: 'blur(10px)',
-            color: theme.text,
-          }}
-        >
-          Again
-        </motion.button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <motion.button
+            onClick={copyResults}
+            whileTap={{ scale: 0.96 }}
+            className="secondary-btn"
+            style={{ color: copied ? '#108a50' : theme.text, flex: 1 }}
+          >
+            {copied ? 'Copied!' : 'Copy as text'}
+          </motion.button>
+          <motion.button
+            onClick={onRestart}
+            whileTap={{ scale: 0.96 }}
+            className="secondary-btn"
+            style={{ color: theme.text, flex: 1 }}
+          >
+            Play again
+          </motion.button>
+        </div>
       </div>
     </motion.div>
   );
