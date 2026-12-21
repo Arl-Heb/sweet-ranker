@@ -166,6 +166,13 @@ export default function WelcomeScreen({
       }}>
         {productCount} Kiwi lollies to rank. Haven't tried one? Set it aside and the game gets shorter.
       </p>
+
+      <p style={{ marginTop: '10px', fontSize: '11px', color: theme.text, opacity: 0.6 }}>
+        Many lolly photos are from{' '}
+        <a href="https://github.com/Arl-Heb/sweet-ranker/blob/main/public/lollies/CREDITS.md" target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+          Open Food Facts (CC BY-SA)
+        </a>
+      </p>
     </motion.div>
   );
 }

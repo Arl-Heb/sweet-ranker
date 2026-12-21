@@ -1,6 +1,6 @@
 # Sweet Ranker
 
-Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat, and at the end all 63 are sorted into your personal top list and tier list.
+Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat, and at the end all 83 are sorted into your personal top list and tier list.
 
 - Pick a Quick, Standard or Thorough game
 - Haven't tried one? Set it aside and the game gets shorter
@@ -63,7 +63,12 @@ Elo depends on the order of the picks, so the final list comes from `src/lib/ran
 
 ## Adding a lolly
 
-1. Put the image in `public/lollies/` (a photo about 600px square, or an SVG)
-2. Add an entry to `PRODUCTS` in `src/data/products.js` with the next `id`, a `name` and the `image` path
+1. Put a photo in `public/lollies/`: the lolly or its packet on a plain white background, about 600px square
+2. Add an entry to `PRODUCTS` in `src/data/products.js` with the next unused `id`, a `name` and the `image` path
+3. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
 
 The number of rounds updates automatically (1.2, 2 or 3 times the number of lollies, depending on the game length).
+
+## Photo credits
+
+Many of the lolly photos come from [Open Food Facts](https://world.openfoodfacts.org) under CC BY-SA 3.0. Each one is listed in [public/lollies/CREDITS.md](public/lollies/CREDITS.md).

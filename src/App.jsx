@@ -168,7 +168,10 @@ export default function App() {
     setUserName(game.userName);
     if (LENGTHS.some(l => l.key === game.lengthKey)) setLengthKey(game.lengthKey);
     if (THEMES[game.themeIdx]) setThemeIdx(game.themeIdx);
-    setEvents(game.events.filter(e => byId.has(e.id ?? e.winner)));
+    // Drop anything that mentions a lolly that has since been removed
+    const known = e => [e.id, e.winner, e.loser, ...(e.pair ?? [])]
+      .every(id => id === undefined || byId.has(id));
+    setEvents(game.events.filter(known));
     setPair(restoredPair);
     setPhase('swiping');
   }
