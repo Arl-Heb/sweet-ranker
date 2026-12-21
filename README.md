@@ -8,7 +8,7 @@ Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for 
 - A game in progress survives a refresh
 - Share your top 10 as a picture, or copy it as text
 
-Built with React, Vite and Three.js (for the star background), with optional Supabase to save results. The chiptune music is generated in the browser with the Web Audio API, so there are no audio files.
+Built with React, Vite and Three.js (for the floating candy background), with optional Supabase to save results. The background merges each candy into a single mesh and lowers its resolution on slow devices, and the photos are served as WebP with small thumbnails for lists. The chiptune music is generated in the browser with the Web Audio API, so there are no audio files.
 
 ## Running it
 
@@ -64,8 +64,9 @@ Elo depends on the order of the picks, so the final list comes from `src/lib/ran
 ## Adding a lolly
 
 1. Put a photo in `public/lollies/`: the lolly or its packet on a plain white background, about 600px square
-2. Add an entry to `PRODUCTS` in `src/data/products.js` with the next unused `id`, a `name` and the `image` path
-3. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
+2. Run `npm run images` to make the WebP photo and thumbnail the game loads
+3. Add an entry to the list in `src/data/products.js` with the next unused `id`, a `name` and the original `image` path
+4. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
 
 The number of rounds updates automatically (1.2, 2 or 3 times the number of lollies, depending on the game length).
 

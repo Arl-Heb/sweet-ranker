@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { m } from 'framer-motion';
 import { isConfigured } from '../lib/supabase';
 import { toTiers } from '../lib/ranking';
 import { drawShareImage, shareImage } from '../lib/shareImage';
+import { burst, SPRINKLES } from '../lib/burst';
 
 const MEDAL_COLORS = ['#E8A800', '#9AAABB', '#C07840'];
 const TIER_COLORS  = { S: '#FF4F7B', A: '#FF9F2E', B: '#F5CF2B', C: '#5FCB6F', D: '#58A6FF' };
@@ -40,8 +41,15 @@ export default function ResultsScreen({
 
   const winner = ranking[0];
 
+  // Sprinkles rain down once when the results first appear
+  useEffect(() => {
+    const id = setTimeout(() => burst(0, 0, [theme.accent, ...SPRINKLES], { count: desktop ? 160 : 90, fall: true }), 350);
+    return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
@@ -54,7 +62,7 @@ export default function ResultsScreen({
             {userName}'s number one
           </div>
           {winner && (
-            <motion.div
+            <m.div
               className="winner-card"
               initial={{ y: 12, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -72,7 +80,7 @@ export default function ResultsScreen({
                   Ranked from {rounds} rounds
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
           {desktop && ranking.length > 2 && (
             <div className="runners-up">
@@ -80,7 +88,7 @@ export default function ResultsScreen({
                 <div key={p.id} className="runner-card">
                   <span className="rank-num" style={{ color: MEDAL_COLORS[i + 1] }}>{i + 2}</span>
                   <div className="lolly-img-frame" style={{ width: 56, height: 56, borderColor: theme.border, borderWidth: 3 }}>
-                    <img src={p.image} alt="" style={{ padding: 5 }} />
+                    <img src={p.thumb} alt="" decoding="async" style={{ padding: 5 }} />
                   </div>
                   <span className="runner-name" style={{ color: theme.text }}>{p.name}</span>
                 </div>
@@ -118,7 +126,7 @@ export default function ResultsScreen({
 
         {/* Action buttons */}
         <div className="results-actions">
-          <motion.button
+          <m.button
             onClick={handleShare}
             whileTap={{ scale: 0.96 }}
             disabled={sharing === 'working'}
@@ -128,24 +136,24 @@ export default function ResultsScreen({
             {sharing === 'working' ? 'Making picture...' :
              sharing === 'done'    ? 'Done!' :
              sharing === 'error'   ? 'Try again' : 'Share picture'}
-          </motion.button>
+          </m.button>
           <div style={{ display: 'flex', gap: 10 }}>
-            <motion.button
+            <m.button
               onClick={copyResults}
               whileTap={{ scale: 0.96 }}
               className="secondary-btn"
               style={{ color: copied ? '#108a50' : theme.text, flex: 1 }}
             >
               {copied ? 'Copied!' : 'Copy as text'}
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               onClick={onRestart}
               whileTap={{ scale: 0.96 }}
               className="secondary-btn"
               style={{ color: theme.text, flex: 1 }}
             >
               Play again
-            </motion.button>
+            </m.button>
           </div>
         </div>
       </div>
@@ -172,7 +180,7 @@ export default function ResultsScreen({
         {view === 'list' ? (
           <ol className="rank-list">
             {ranking.map((product, i) => (
-              <motion.li
+              <m.li
                 key={product.id}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -190,7 +198,7 @@ export default function ResultsScreen({
                   {i + 1}
                 </span>
                 <div className="lolly-img-frame" style={{ width: 44, height: 44, borderColor: theme.border, borderWidth: 3, flexShrink: 0 }}>
-                  <img src={product.image} alt="" loading="lazy" style={{ padding: 4 }} />
+                  <img src={product.thumb} alt="" loading="lazy" decoding="async" style={{ padding: 4 }} />
                 </div>
                 <div style={{ flex: 1, fontWeight: 800, fontSize: 14, color: theme.text }}>
                   {product.name}
@@ -198,19 +206,19 @@ export default function ResultsScreen({
                 <div className="score-badge" style={{ color: theme.accent, background: `${theme.accent}18` }}>
                   {scores[product.id]}
                 </div>
-              </motion.li>
+              </m.li>
             ))}
           </ol>
         ) : (
           <div className="tier-list">
-            {toTiers(ranking).map(tier => (
+            {toTiers(ranking).map((tier, row) => (
               <div key={tier.label} className="tier-row">
                 <div className="tier-label" style={{ background: TIER_COLORS[tier.label] }}>{tier.label}</div>
                 <div className="tier-items">
-                  {tier.items.map(p => (
-                    <div key={p.id} className="tier-item" title={p.name}>
+                  {tier.items.map((p, i) => (
+                    <div key={p.id} className="tier-item" title={p.name} style={{ '--delay': `${Math.min(row * 4 + i, 40) * 22}ms` }}>
                       <div className="lolly-img-frame" style={{ width: 52, height: 52, borderColor: theme.border, borderWidth: 3 }}>
-                        <img src={p.image} alt={p.name} loading="lazy" style={{ padding: 4 }} />
+                        <img src={p.thumb} alt={p.name} loading="lazy" decoding="async" style={{ padding: 4 }} />
                       </div>
                       <span style={{ color: theme.text }}>{p.name}</span>
                     </div>
@@ -222,6 +230,6 @@ export default function ResultsScreen({
         )}
 
       </div>
-    </motion.div>
+    </m.div>
   );
 }

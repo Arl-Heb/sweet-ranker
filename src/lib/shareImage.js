@@ -47,7 +47,7 @@ export async function drawShareImage({ ranking, userName, theme, count = 10 }) {
   ctx.font = '72px "Fredoka One", sans-serif';
   ctx.fillText(`${userName}'s top ${top.length}`, W / 2, 130);
   ctx.globalAlpha = 0.7;
-  ctx.font = '700 34px Nunito, sans-serif';
+  ctx.font = '700 34px "Nunito Variable", Nunito, sans-serif';
   ctx.fillText('Kiwi lolly rankings', W / 2, 185);
   ctx.globalAlpha = 1;
 
@@ -73,14 +73,14 @@ export async function drawShareImage({ ranking, userName, theme, count = 10 }) {
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.text;
-    ctx.font = '800 44px Nunito, sans-serif';
+    ctx.font = '800 44px "Nunito Variable", Nunito, sans-serif';
     ctx.fillText(p.name, x + 220, y + 60);
   });
 
   ctx.textAlign = 'center';
   ctx.fillStyle = theme.text;
   ctx.globalAlpha = 0.6;
-  ctx.font = '700 30px Nunito, sans-serif';
+  ctx.font = '700 30px "Nunito Variable", Nunito, sans-serif';
   ctx.fillText('Rank yours with Lolly Ranker', W / 2, H - 50);
   ctx.globalAlpha = 1;
 

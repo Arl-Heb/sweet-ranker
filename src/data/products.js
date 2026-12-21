@@ -1,9 +1,10 @@
 // ─── Lolly Products ───────────────────────────────────────────────────────────
-// Images live in /public/lollies/. Photo credits are in public/lollies/CREDITS.md.
+// Original photos live in /public/lollies/. The game loads the WebP copies made
+// by `npm run images` (a 600px photo and a thumbnail). Credits are in CREDITS.md.
 // Ids are kept in saved games, so a removed lolly's id is never reused.
 // See "Adding a lolly" in README.md.
 
-export const PRODUCTS = [
+const LOLLIES = [
   { id:  1, name: 'Aliens',               image: '/lollies/aliens.jpg' },
   { id:  2, name: 'Banana Lollies',       image: '/lollies/bananan.jpg' },
   { id:  3, name: 'Black Licorice',       image: '/lollies/blacklicorice.jpg' },
@@ -87,6 +88,14 @@ export const PRODUCTS = [
   { id: 89, name: 'Peaches & Cream',      image: '/lollies/peaches-cream.jpg' },
   { id: 90, name: 'Mallowpuffs',          image: '/lollies/mallowpuffs.jpg' },
 ];
+
+const webp = path => path.replace(/\.(jpe?g|png)$/i, '.webp');
+
+export const PRODUCTS = LOLLIES.map(p => ({
+  ...p,
+  image: webp(p.image),
+  thumb: webp(p.image).replace('/lollies/', '/lollies/thumbs/'),
+}));
 
 // ─── Pastel Colour Themes ──────────────────────────────────────────────────────
 // bg:     CSS gradient string for the page background
