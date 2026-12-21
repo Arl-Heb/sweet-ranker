@@ -158,26 +158,29 @@ export default function SwipeScreen({
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
           />
         </div>
-        <AnimatePresence>
-          {cheer && (
-            <m.div
+      </div>
+
+      {/* Hint, swapped for a cheer at milestones */}
+      <div className="swipe-hint" style={{ color: theme.text }} aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          {cheer ? (
+            <m.span
               key={cheer}
               className="cheer"
-              initial={{ opacity: 0, y: -8, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6 }}
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 420, damping: 22 }}
               style={{ background: theme.accent }}
             >
               {cheer}
-            </m.div>
+            </m.span>
+          ) : (
+            <m.span key="hint" className="hint-text" initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} exit={{ opacity: 0 }}>
+              {desktop ? 'Click the one you\'d rather eat' : stacked ? 'Tap the one you\'d rather eat' : 'Swipe, tap or use the arrow keys'}
+            </m.span>
           )}
         </AnimatePresence>
-      </div>
-
-      {/* Swipe hint */}
-      <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.9, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
-        {desktop ? 'Click the one you\'d rather eat' : stacked ? 'Tap the one you\'d rather eat' : 'Swipe, tap or use the arrow keys'}
       </div>
 
       {/* Side-by-side cards with pan gesture */}

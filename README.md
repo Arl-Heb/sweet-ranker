@@ -1,6 +1,6 @@
 # Sweet Ranker
 
-Find out your favourite Kiwi lolly. You get two lollies at a time and pick the one you'd rather eat, and at the end they're sorted into your personal top list and tier list. Play with all 82, or a shorter game of just chocolate, dairy lollies or Kiwi classics. A quick game of Kiwi classics takes about a minute.
+Find out your favourite Kiwi lolly. You get two lollies at a time and pick the one you'd rather eat, and at the end they're sorted into your personal top list and tier list. Play with all 82, or a shorter game of Kiwi classics, just chocolate, dairy lollies (the loose pick-and-mix kind) or bagged lollies. A quick game of Kiwi classics takes about a minute.
 
 - Pick a Quick, Standard or Thorough game
 - Haven't tried one? Set it aside and the game gets shorter
@@ -51,7 +51,7 @@ alter table rankings
 
 ## Tests
 
-`npm test` runs the tests. GitHub Actions runs them and a build on every push.
+`npm test` runs the unit tests. `npm run build` then `npm run test:e2e` plays through the game in a real browser at six screen sizes, from a small phone to a desktop, and fails if any writing is covered, cut off or off the side of the screen. GitHub Actions runs all of these on every push.
 
 ## How the matchups are picked
 
@@ -66,9 +66,10 @@ Elo depends on the order of the picks, so the final list comes from `src/lib/ran
 1. Put a photo in `public/lollies/`: the lolly or its packet on a plain white background, about 600px square
 2. Run `npm run images` to make the WebP photo and thumbnail the game loads
 3. Add an entry to the list in `src/data/products.js` with the next unused `id`, a `name` and the original `image` path
-4. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
+4. Add its `id` to the game types it belongs in (`CHOCOLATE`, `DAIRY`, `BAGGED`, `CLASSICS`) in the same file
+5. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
 
-The number of rounds updates automatically (1.2, 2 or 3 times the number of lollies, depending on the game length).
+The number of rounds updates automatically (1, 1.6 or 2.5 times the number of lollies in the game, depending on the length).
 
 ## Photo credits
 
