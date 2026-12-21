@@ -1,6 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
 import { m, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 import { burst, SPRINKLES } from '../lib/burst';
+import { minutesFor } from '../data/products';
+import { useMediaQuery, PHONE } from '../lib/useMediaQuery';
+
+// Little cheers on the way through, keyed by how far along the game is
+const MILESTONES = [
+  [0.25, 'A quarter done'],
+  [0.5, 'Halfway there!'],
+  [0.75, 'Nearly done!'],
+];
+
+function milestoneFor(round, total) {
+  if (total - round === 5) return 'Just 5 to go!';
+  const hit = MILESTONES.find(([at]) => round === Math.ceil(total * at));
+  return hit ? hit[1] : null;
+}
 
 export default function SwipeScreen({
   pair, round, totalRounds, canUndo, canSkip, canFinishEarly, skippedCount,
@@ -10,6 +25,23 @@ export default function SwipeScreen({
   const [chosen,    setChosen]    = useState(null); // null | 'left' | 'right'
   const [animating, setAnimating] = useState(false);
   const [pairKey,   setPairKey]   = useState(0);
+  const [cheer,     setCheer]     = useState(null);
+  const stacked = useMediaQuery(PHONE) && !desktop;
+
+  const left_ = totalRounds - round;
+  const timeLeft = left_ <= 15 ? `${left_} to go` : `about ${minutesFor(left_)} min left`;
+
+  // Show a cheer when a milestone is reached (not when undoing back to one)
+  const lastRound = useRef(round);
+  useEffect(() => {
+    const forward = round > lastRound.current;
+    lastRound.current = round;
+    const text = forward ? milestoneFor(round, totalRounds) : null;
+    if (!text) return;
+    setCheer(text);
+    const id = setTimeout(() => setCheer(null), 1700);
+    return () => clearTimeout(id);
+  }, [round, totalRounds]);
 
   const [left, right] = pair;
   const progress = Math.min(100, (round / totalRounds) * 100);
@@ -95,7 +127,7 @@ export default function SwipeScreen({
     <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="swipe-layout"
+      className={stacked ? 'swipe-layout is-stacked' : 'swipe-layout'}
     >
       {/* Frosted glass content panel */}
       <div className="swipe-panel" style={{
@@ -111,29 +143,45 @@ export default function SwipeScreen({
       }}>
 
       {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+      <div className="swipe-head" style={{ color: theme.text }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: '15px', color: theme.text, opacity: 0.9, marginBottom: '8px', textShadow: '0 1px 6px rgba(0,0,0,0.45)' }}>
           {userName}'s Rankings
         </div>
         <div className="round-count" style={{ color: theme.text }} aria-live="polite">
-          Round {Math.min(round + 1, totalRounds)} of {totalRounds}
+          <span>{Math.min(round + 1, totalRounds)} of {totalRounds}</span>
+          <span className="time-left">{timeLeft}</span>
         </div>
-        <div style={{ width: '220px', height: '5px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', overflow: 'hidden', margin: '0 auto 7px' }}>
+        <div className="progress-track">
           <m.div
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
           />
         </div>
+        <AnimatePresence>
+          {cheer && (
+            <m.div
+              key={cheer}
+              className="cheer"
+              initial={{ opacity: 0, y: -8, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+              style={{ background: theme.accent }}
+            >
+              {cheer}
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Swipe hint */}
       <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.9, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
-        {desktop ? 'Click the one you\'d rather eat' : 'Swipe, tap or use the arrow keys'}
+        {desktop ? 'Click the one you\'d rather eat' : stacked ? 'Tap the one you\'d rather eat' : 'Swipe, tap or use the arrow keys'}
       </div>
 
       {/* Side-by-side cards with pan gesture */}
-      <div ref={cardsRef} style={{ marginBottom: '20px' }}>
+      <div ref={cardsRef} className={stacked ? 'cards cards-stacked' : 'cards'}>
         <AnimatePresence mode="wait">
           <m.div
             key={pairKey}
@@ -141,18 +189,15 @@ export default function SwipeScreen({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            onPanStart={() => { if (!animating) panX.set(0); }}
-            onPan={(_, info) => { if (!animating) panX.set(info.offset.x); }}
-            onPanEnd={handlePanEnd}
+            className="card-row"
+            onPanStart={stacked ? undefined : () => { if (!animating) panX.set(0); }}
+            onPan={stacked ? undefined : (_, info) => { if (!animating) panX.set(info.offset.x); }}
+            onPanEnd={stacked ? undefined : handlePanEnd}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              touchAction: 'none',
-              userSelect: 'none',
-              cursor: animating ? 'default' : 'grab',
+              touchAction: stacked ? 'manipulation' : 'none',
+              cursor: animating || stacked ? 'default' : 'grab',
             }}
-            whileTap={animating ? {} : { cursor: 'grabbing' }}
+            whileTap={animating || stacked ? {} : { cursor: 'grabbing' }}
           >
             {/* Left card */}
             <m.div style={{
@@ -165,6 +210,7 @@ export default function SwipeScreen({
                 isLoser={chosen === 'right'}
                 winOp={chosen ? undefined : leftWinOp}
                 onClick={() => handlePick('left')}
+                onSkip={stacked && canSkip && !animating ? () => handleNeverTried(left) : null}
                 theme={theme}
               />
             </m.div>
@@ -193,6 +239,7 @@ export default function SwipeScreen({
                 isLoser={chosen === 'left'}
                 winOp={chosen ? undefined : rightWinOp}
                 onClick={() => handlePick('right')}
+                onSkip={stacked && canSkip && !animating ? () => handleNeverTried(right) : null}
                 theme={theme}
               />
             </m.div>
@@ -206,7 +253,8 @@ export default function SwipeScreen({
         <PickBtn label="This one →" color={theme.accent} onClick={() => handlePick('right')} disabled={animating} />
       </div>
 
-      {/* Never tried: takes a lolly out of the game instead of guessing */}
+      {/* Never tried: takes a lolly out of the game instead of guessing.
+          On phones this is a button on each card instead. */}
       <div className="never-tried-row">
         <button className="text-btn" style={{ color: theme.text }} onClick={() => handleNeverTried(left)} disabled={animating || !canSkip}>
           Never tried {left.name}
@@ -281,7 +329,7 @@ export default function SwipeScreen({
 
 /* ── Sub-components ─────────────────────────────────────────────────────────── */
 
-function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
+function ProductCard({ product, isWinner, isLoser, winOp, onClick, onSkip, theme }) {
   const [imgError, setImgError] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const open = !isWinner && !isLoser;
@@ -390,6 +438,17 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       )}
 
       <div className="card-glare" aria-hidden="true" />
+
+      {onSkip && open && (
+        <button
+          className="card-skip"
+          style={{ color: theme.text }}
+          onClick={e => { e.stopPropagation(); onSkip(); }}
+          aria-label={`Never tried ${product.name}`}
+        >
+          Never tried
+        </button>
+      )}
 
       <div className={`lolly-img-frame card-img${loaded ? '' : ' is-loading'}`} style={{ borderColor: theme.border }}>
         {!imgError ? (

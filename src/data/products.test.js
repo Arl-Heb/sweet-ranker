@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PRODUCTS } from './products.js';
+import { PRODUCTS, GAMES, lolliesFor, minutesFor } from './products.js';
 
 const publicDir = fileURLToPath(new URL('../../public', import.meta.url));
 
@@ -18,5 +18,25 @@ describe('PRODUCTS', () => {
 
   it('uses photos, not drawings', () => {
     expect(PRODUCTS.filter(p => p.image.endsWith('.svg'))).toEqual([]);
+  });
+});
+
+describe('GAMES', () => {
+  it('only names lollies that exist, and each game has enough to play', () => {
+    for (const game of GAMES) {
+      const lollies = lolliesFor(game.key);
+      expect(lollies.length, game.key).toBeGreaterThanOrEqual(12);
+      expect(PRODUCTS.some(p => p.id === game.cover), game.key).toBe(true);
+      expect(lollies.some(p => p.id === game.cover), game.key).toBe(true);
+    }
+  });
+
+  it('splits everything into chocolate and dairy lollies', () => {
+    expect(lolliesFor('chocolate').length + lolliesFor('dairy').length).toBe(PRODUCTS.length);
+  });
+
+  it('gives a time estimate of at least a minute', () => {
+    expect(minutesFor(5)).toBe(1);
+    expect(minutesFor(90)).toBe(3);
   });
 });

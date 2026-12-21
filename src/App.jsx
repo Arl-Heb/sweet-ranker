@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { LazyMotion } from 'framer-motion';
-import { PRODUCTS, THEMES, LENGTHS, roundsFor } from './data/products';
+import { PRODUCTS, THEMES, LENGTHS, GAMES, roundsFor, lolliesFor } from './data/products';
 import { replayElos, getNextPair, pairKey, liveStandings } from './lib/elo';
 import { rankProducts } from './lib/ranking';
 import { saveResults, isConfigured } from './lib/supabase';
@@ -29,10 +29,10 @@ function randomStartPair(active) {
 
 // A game is a list of events: picks and "never tried" skips. Undo drops the
 // last one, and everything else is worked out from the list.
-function summarise(events) {
+function summarise(events, gameKey) {
   const picks = events.filter(e => e.type === 'pick');
   const skipped = new Set(events.filter(e => e.type === 'skip').map(e => e.id));
-  const active = PRODUCTS.filter(p => !skipped.has(p.id));
+  const active = lolliesFor(gameKey).filter(p => !skipped.has(p.id));
   return { picks, skipped, active };
 }
 
@@ -50,7 +50,8 @@ export default function App() {
   const [themeIdx,  setThemeIdx]  = useState(0);
   const [phase,     setPhase]     = useState('welcome'); // 'welcome' | 'swiping' | 'results'
   const [userName,  setUserName]  = useState('');
-  const [lengthKey, setLengthKey] = useState('standard');
+  const [gameKey,   setGameKey]   = useState('all');
+  const [lengthKey, setLengthKey] = useState('quick');
   const [events,    setEvents]    = useState([]);
   const [pair,      setPair]      = useState(() => randomStartPair(PRODUCTS));
   const [result,    setResult]    = useState(null);
@@ -62,7 +63,7 @@ export default function App() {
   const musicRef = useRef(new MusicPlayer());
   const theme    = THEMES[themeIdx];
 
-  const { picks, skipped, active } = useMemo(() => summarise(events), [events]);
+  const { picks, skipped, active } = useMemo(() => summarise(events, gameKey), [events, gameKey]);
   const total = roundsFor(lengthKey, active.length);
   const desktop = useMediaQuery(DESKTOP);
 
@@ -111,8 +112,8 @@ export default function App() {
   // Keep the game in progress so a refresh can pick it up again
   useEffect(() => {
     if (phase !== 'swiping') return;
-    storeGame({ userName, lengthKey, themeIdx, events, pair: pair.map(p => p.id) });
-  }, [phase, userName, lengthKey, themeIdx, events, pair]);
+    storeGame({ userName, gameKey, lengthKey, themeIdx, events, pair: pair.map(p => p.id) });
+  }, [phase, userName, gameKey, lengthKey, themeIdx, events, pair]);
 
   // Clean up music on unmount
   useEffect(() => {
@@ -123,7 +124,7 @@ export default function App() {
   // ── Actions ────────────────────────────────────────────────────────────────
 
   function finish(finalEvents) {
-    const { picks: finalPicks, active: finalActive } = summarise(finalEvents);
+    const { picks: finalPicks, active: finalActive } = summarise(finalEvents, gameKey);
     const ranked = rankProducts(finalActive, finalPicks);
     setResult(ranked);
     setPhase('results');
@@ -138,7 +139,7 @@ export default function App() {
   }
 
   function advance(newEvents) {
-    const s = summarise(newEvents);
+    const s = summarise(newEvents, gameKey);
     const newTotal = roundsFor(lengthKey, s.active.length);
     setEvents(newEvents);
     if (s.picks.length >= newTotal) {
@@ -181,7 +182,7 @@ export default function App() {
     clearGame();
     setSavedGame(null);
     setEvents([]);
-    setPair(randomStartPair(PRODUCTS));
+    setPair(randomStartPair(lolliesFor(gameKey)));
     setPhase('swiping');
   }
 
@@ -195,6 +196,8 @@ export default function App() {
     }
     setUserName(game.userName);
     if (LENGTHS.some(l => l.key === game.lengthKey)) setLengthKey(game.lengthKey);
+    // Games saved before there were game types used every lolly
+    setGameKey(GAMES.some(g => g.key === game.gameKey) ? game.gameKey : 'all');
     if (THEMES[game.themeIdx]) setThemeIdx(game.themeIdx);
     // Drop anything that mentions a lolly that has since been removed
     const known = e => [e.id, e.winner, e.loser, ...(e.pair ?? [])]
@@ -289,7 +292,8 @@ export default function App() {
               savedGame={savedGame}
               onResume={handleResume}
               theme={theme}
-              productCount={PRODUCTS.length}
+              gameKey={gameKey}
+              setGameKey={setGameKey}
               products={PRODUCTS}
               desktop={desktop}
             />
@@ -302,7 +306,7 @@ export default function App() {
               totalRounds={total}
               canUndo={events.length > 0}
               canSkip={active.length > MIN_LOLLIES}
-              canFinishEarly={picks.length >= active.length}
+              canFinishEarly={picks.length >= Math.ceil(active.length / 2)}
               skippedCount={skipped.size}
               onPick={handlePick}
               onNeverTried={handleNeverTried}
@@ -322,6 +326,7 @@ export default function App() {
               scores={result.scores}
               neverTried={PRODUCTS.filter(p => skipped.has(p.id))}
               rounds={picks.length}
+              gameLabel={GAMES.find(g => g.key === gameKey)?.label}
               userName={userName}
               theme={theme}
               saved={saved}
