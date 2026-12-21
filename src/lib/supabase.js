@@ -26,13 +26,18 @@ export async function saveResults(playerName, ranking, elos) {
     score: elos[p.id],
   }));
 
-  const supabase = await getClient();
-  const { data, error } = await supabase.from('rankings').insert({
-    player_name:  playerName,
-    winner:       rows[0]?.name ?? '',
-    top_three:    rows.slice(0, 3),
-    full_ranking: rows,
-  });
-
-  return { data, error };
+  // A failed download or network error has to come back as an error too,
+  // otherwise the results screen would say "saving" forever
+  try {
+    const supabase = await getClient();
+    const { data, error } = await supabase.from('rankings').insert({
+      player_name:  playerName.trim().slice(0, 40),
+      winner:       rows[0]?.name ?? '',
+      top_three:    rows.slice(0, 3),
+      full_ranking: rows,
+    });
+    return { data, error };
+  } catch (error) {
+    return { error };
+  }
 }
