@@ -1,6 +1,6 @@
 // ─── Lolly Products ───────────────────────────────────────────────────────────
 // Images live in /public/lollies/ — rename your files to match these exactly.
-// See README.md for the full renaming guide.
+// See "Adding a lolly" in README.md.
 
 export const PRODUCTS = [
   { id:  1, name: 'Aliens',               image: '/lollies/aliens.jpg' },
