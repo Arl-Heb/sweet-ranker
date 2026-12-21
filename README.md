@@ -21,10 +21,10 @@ Without Supabase the app still works, and you can copy your results to the clipb
 create table rankings (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  player_name text not null check (char_length(player_name) <= 40),
-  winner text not null,
-  top_three jsonb not null,
-  full_ranking jsonb not null
+  player_name text not null check (char_length(player_name) between 1 and 40),
+  winner text not null check (char_length(winner) <= 100),
+  top_three jsonb not null check (jsonb_typeof(top_three) = 'array' and jsonb_array_length(top_three) <= 3),
+  full_ranking jsonb not null check (jsonb_typeof(full_ranking) = 'array' and pg_column_size(full_ranking) < 16000)
 );
 
 alter table rankings enable row level security;
@@ -32,6 +32,20 @@ alter table rankings enable row level security;
 -- The browser uses the public anon key, so only allow adding rows, never reading or changing them
 create policy "anyone can add a ranking" on rankings for insert to anon with check (true);
 ```
+
+The checks stop anyone using the public key to store large or junk rows. If the table already exists, add them with:
+
+```sql
+alter table rankings
+  add constraint player_name_length check (char_length(player_name) between 1 and 40),
+  add constraint winner_length check (char_length(winner) <= 100),
+  add constraint top_three_shape check (jsonb_typeof(top_three) = 'array' and jsonb_array_length(top_three) <= 3),
+  add constraint full_ranking_size check (jsonb_typeof(full_ranking) = 'array' and pg_column_size(full_ranking) < 16000);
+```
+
+## Tests
+
+`npm test` runs the tests. GitHub Actions runs them and a build on every push.
 
 ## How the matchups are picked
 
