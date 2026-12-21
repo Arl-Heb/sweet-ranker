@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { PRODUCTS, THEMES, LENGTHS, roundsFor } from './data/products';
-import { replayElos, getNextPair, pairKey } from './lib/elo';
+import { replayElos, getNextPair, pairKey, liveStandings } from './lib/elo';
 import { rankProducts } from './lib/ranking';
 import { saveResults, isConfigured } from './lib/supabase';
 import { loadGame, storeGame, clearGame } from './lib/savedGame';
 import { MusicPlayer } from './lib/music';
+import { useMediaQuery, DESKTOP } from './lib/useMediaQuery';
 import WelcomeScreen from './components/WelcomeScreen';
 import SwipeScreen from './components/SwipeScreen';
 import ResultsScreen from './components/ResultsScreen';
@@ -64,6 +65,21 @@ export default function App() {
 
   const { picks, skipped, active } = useMemo(() => summarise(events), [events]);
   const total = roundsFor(lengthKey, active.length);
+  const desktop = useMediaQuery(DESKTOP);
+
+  // Side panel on desktop: who's leading, and the last few picks
+  const standings = useMemo(
+    () => (desktop ? liveStandings(active, picks) : []),
+    [desktop, active, picks],
+  );
+  const recent = useMemo(
+    () => picks.slice(-5).reverse().map((p, i) => ({
+      key: picks.length - i,
+      winner: byId.get(p.winner),
+      loser: byId.get(p.loser),
+    })),
+    [picks],
+  );
 
   // Sync CSS variables whenever theme changes
   useEffect(() => {
@@ -261,6 +277,8 @@ export default function App() {
             onResume={handleResume}
             theme={theme}
             productCount={PRODUCTS.length}
+            products={PRODUCTS}
+            desktop={desktop}
           />
         )}
 
@@ -279,6 +297,9 @@ export default function App() {
             onFinishEarly={handleFinishEarly}
             userName={userName}
             theme={theme}
+            desktop={desktop}
+            standings={standings}
+            recent={recent}
           />
         )}
 
@@ -293,6 +314,7 @@ export default function App() {
             saved={saved}
             onSave={handleSave}
             onRestart={handleRestart}
+            desktop={desktop}
           />
         )}
       </main>

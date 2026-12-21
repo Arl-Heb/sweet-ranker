@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useMotionValue, useTransform, animate } from '
 export default function SwipeScreen({
   pair, round, totalRounds, canUndo, canSkip, canFinishEarly, skippedCount,
   onPick, onNeverTried, onUndo, onFinishEarly, userName, theme,
+  desktop, standings = [], recent = [],
 }) {
   const [chosen,    setChosen]    = useState(null); // null | 'left' | 'right'
   const [animating, setAnimating] = useState(false);
@@ -60,6 +61,8 @@ export default function SwipeScreen({
   const keyHandler = useRef(null);
   keyHandler.current = (e) => {
     if (e.target.closest?.('input, textarea')) return;
+    if (e.key === 'ArrowLeft' && e.shiftKey)  { e.preventDefault(); handleNeverTried(left); return; }
+    if (e.key === 'ArrowRight' && e.shiftKey) { e.preventDefault(); handleNeverTried(right); return; }
     if (e.key === 'ArrowLeft')  { e.preventDefault(); handlePick('left'); }
     if (e.key === 'ArrowRight') { e.preventDefault(); handlePick('right'); }
     if (e.key === 'Backspace' || e.key.toLowerCase() === 'z') { e.preventDefault(); handleUndo(); }
@@ -83,10 +86,10 @@ export default function SwipeScreen({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingTop: '4px' }}
+      className="swipe-layout"
     >
       {/* Frosted glass content panel */}
-      <div style={{
+      <div className="swipe-panel" style={{
         background: 'rgba(255,255,255,0.22)',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)',
@@ -117,7 +120,7 @@ export default function SwipeScreen({
 
       {/* Swipe hint */}
       <div style={{ fontSize: '11px', fontWeight: 700, color: theme.text, opacity: 0.9, marginBottom: '14px', letterSpacing: '0.9px', textTransform: 'uppercase', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
-        Swipe, tap or use the arrow keys
+        {desktop ? 'Click the one you\'d rather eat' : 'Swipe, tap or use the arrow keys'}
       </div>
 
       {/* Side-by-side cards with pan gesture */}
@@ -158,11 +161,11 @@ export default function SwipeScreen({
             </motion.div>
 
             {/* VS divider */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', flexShrink: 0, width: '30px' }}>
+            <div className="vs-divider">
               <motion.div style={{ opacity: leftArrowOp }}>
                 <Chevron dir="left" color={theme.accent} size={11} />
               </motion.div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '14px', fontWeight: 900, color: theme.text, opacity: 0.7, lineHeight: 1, textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
+              <div className="vs-badge" style={{ color: theme.text }}>
                 VS
               </div>
               <motion.div style={{ opacity: rightArrowOp }}>
@@ -188,8 +191,8 @@ export default function SwipeScreen({
         </AnimatePresence>
       </div>
 
-      {/* Pick buttons */}
-      <div style={{ display: 'flex', gap: '14px' }}>
+      {/* Pick buttons (on desktop the cards themselves are the buttons) */}
+      <div className="pick-buttons">
         <PickBtn label="← This one" color={theme.accent} onClick={() => handlePick('left')}  disabled={animating} />
         <PickBtn label="This one →" color={theme.accent} onClick={() => handlePick('right')} disabled={animating} />
       </div>
@@ -220,7 +223,49 @@ export default function SwipeScreen({
         </div>
       )}
 
+      {desktop && (
+        <div className="key-legend" style={{ color: theme.text }}>
+          <span><kbd>←</kbd><kbd>→</kbd> pick</span>
+          <span><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> never tried</span>
+          <span><kbd>Z</kbd> undo</span>
+        </div>
+      )}
+
       </div>{/* end frosted panel */}
+
+      {desktop && (
+        <aside className="swipe-aside" style={{ color: theme.text }}>
+          <section>
+            <h2>Your top {standings.length || 8} so far</h2>
+            {standings.length === 0 ? (
+              <p className="aside-empty">Make a few picks and your favourites show up here.</p>
+            ) : (
+              <ol className="standings">
+                {standings.map((p, i) => (
+                  <motion.li key={p.id} layout transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
+                    <span className="standings-num" style={{ color: theme.accent }}>{i + 1}</span>
+                    <img src={p.image} alt="" />
+                    <span className="standings-name">{p.name}</span>
+                  </motion.li>
+                ))}
+              </ol>
+            )}
+          </section>
+          {recent.length > 0 && (
+            <section>
+              <h2>Last picks</h2>
+              <ul className="recent">
+                {recent.map(({ winner, loser, key }) => (
+                  <li key={key}>
+                    <strong>{winner.name}</strong>
+                    <span> over {loser.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
+      )}
     </motion.div>
   );
 }
@@ -234,8 +279,9 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
     <motion.div
       onClick={onClick}
       transition={{ duration: 0.22 }}
+      className={`product-card${!isWinner && !isLoser ? ' is-open' : ''}`}
       style={{
-        width: 'clamp(128px, 37vw, 182px)',
+        '--card-glow': `${theme.accent}55`,
         borderRadius: '22px',
         background: 'rgba(255,255,255,0.85)',
         backdropFilter: 'blur(14px)',
@@ -248,7 +294,6 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         boxShadow: isWinner
           ? '0 0 32px rgba(20,190,85,0.4), 0 8px 24px rgba(0,0,0,0.12)'
           : '0 4px 18px rgba(0,0,0,0.09)',
-        padding: '16px 12px 14px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -257,9 +302,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         userSelect: 'none',
         position: 'relative',
         overflow: 'hidden',
-        minHeight: '210px',
         justifyContent: 'center',
-        transition: 'border-color 0.22s, box-shadow 0.22s',
       }}
     >
       {/* Green wash while dragging toward this card */}
@@ -315,12 +358,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         </div>
       )}
 
-      <div className="lolly-img-frame" style={{
-        width: 'clamp(96px, 27vw, 135px)',
-        height: 'clamp(96px, 27vw, 135px)',
-        borderColor: theme.border,
-        flexShrink: 0,
-      }}>
+      <div className="lolly-img-frame card-img" style={{ borderColor: theme.border }}>
         {!imgError ? (
           <img src={product.image} alt={product.name} loading="eager" decoding="sync" onError={() => setImgError(true)} />
         ) : (
@@ -328,9 +366,8 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
         )}
       </div>
 
-      <div style={{
+      <div className="card-name" style={{
         fontFamily: 'var(--font-display)',
-        fontSize: 'clamp(12px, 3.5vw, 15px)',
         color: theme.text,
         textAlign: 'center',
         lineHeight: 1.25,
