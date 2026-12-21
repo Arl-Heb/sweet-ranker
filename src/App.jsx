@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import { LazyMotion } from 'framer-motion';
 import { PRODUCTS, THEMES, LENGTHS, roundsFor } from './data/products';
 import { replayElos, getNextPair, pairKey, liveStandings } from './lib/elo';
 import { rankProducts } from './lib/ranking';
@@ -12,6 +13,7 @@ import ResultsScreen from './components/ResultsScreen';
 
 // Three.js is most of the bundle, so the background loads after the app is on screen
 const StarField = lazy(() => import('./components/StarField'));
+const motionFeatures = () => import('./lib/motionFeatures').then(r => r.default);
 
 const MIN_LOLLIES = 4;
 const byId = new Map(PRODUCTS.map(p => [p.id, p]));
@@ -87,10 +89,23 @@ export default function App() {
     r.setProperty('--text-dark',    theme.text);
   }, [theme]);
 
-  // Preload the lolly images once the game starts so cards appear instantly
+  // Once the first pair is up, fetch the other photos a few at a time while the
+  // browser is idle, so later cards appear instantly without slowing the first one
   useEffect(() => {
     if (phase !== 'swiping') return;
-    PRODUCTS.forEach(p => { const img = new window.Image(); img.src = p.image; });
+    const queue = PRODUCTS.map(p => p.image);
+    const idle = window.requestIdleCallback ?? (fn => setTimeout(fn, 200));
+    let cancelled = false;
+    const next = () => {
+      if (cancelled || !queue.length) return;
+      Promise.all(queue.splice(0, 6).map(src => {
+        const img = new window.Image();
+        img.src = src;
+        return img.decode().catch(() => {});
+      })).then(() => idle(next));
+    };
+    const start = setTimeout(() => idle(next), 600);
+    return () => { cancelled = true; clearTimeout(start); };
   }, [phase]);
 
   // Keep the game in progress so a refresh can pick it up again
@@ -214,107 +229,109 @@ export default function App() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="app-shell" style={{ background: theme.bg }}>
-      {/* Three.js animated background, left out for people who turn motion off */}
-      {!calm && (
-        <Suspense fallback={null}>
-          <StarField />
-        </Suspense>
-      )}
+    <LazyMotion features={motionFeatures} strict>
+      <div className="app-shell" style={{ background: theme.bg }}>
+        {/* Three.js animated background, left out for people who turn motion off */}
+        {!calm && (
+          <Suspense fallback={null}>
+            <StarField tint={theme.border} />
+          </Suspense>
+        )}
 
-      {/* Subtle dark veil to push Three.js into the background */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
+        {/* Subtle dark veil to push Three.js into the background */}
+        <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
 
-      {/* Floating control bar */}
-      <div className="ctrl-bar">
-        <button
-          className="ctrl-btn"
-          aria-label={musicOn ? 'Turn music off' : 'Turn music on'}
-          aria-pressed={musicOn}
-          title={musicOn ? 'Mute music' : 'Play music'}
-          onClick={toggleMusic}
-          style={{ flexDirection: 'column', gap: '1px', fontSize: '13px', lineHeight: 1 }}
-        >
-          <span aria-hidden="true" style={{ fontSize: '15px' }}>♫</span>
-          <span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.5px', opacity: 0.7 }}>
-            {musicOn ? 'ON' : 'OFF'}
-          </span>
-        </button>
-        <button
-          className="ctrl-btn"
-          aria-label={`Change colour theme (now ${theme.name})`}
-          title={`Theme: ${theme.name}`}
-          onClick={toggleTheme}
-        >
-          <span aria-hidden="true" style={{
-            display: 'inline-block',
-            width: '20px',
-            height: '20px',
-            borderRadius: '50%',
-            background: theme.accent,
-            border: '2px solid rgba(255,255,255,0.8)',
-            boxShadow: `0 0 8px ${theme.accent}66`,
-          }} />
-        </button>
+        {/* Floating control bar */}
+        <div className="ctrl-bar">
+          <button
+            className="ctrl-btn"
+            aria-label={musicOn ? 'Turn music off' : 'Turn music on'}
+            aria-pressed={musicOn}
+            title={musicOn ? 'Mute music' : 'Play music'}
+            onClick={toggleMusic}
+            style={{ flexDirection: 'column', gap: '1px', fontSize: '13px', lineHeight: 1 }}
+          >
+            <span aria-hidden="true" style={{ fontSize: '15px' }}>♫</span>
+            <span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.5px', opacity: 0.7 }}>
+              {musicOn ? 'ON' : 'OFF'}
+            </span>
+          </button>
+          <button
+            className="ctrl-btn"
+            aria-label={`Change colour theme (now ${theme.name})`}
+            title={`Theme: ${theme.name}`}
+            onClick={toggleTheme}
+          >
+            <span aria-hidden="true" style={{
+              display: 'inline-block',
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              background: theme.accent,
+              border: '2px solid rgba(255,255,255,0.8)',
+              boxShadow: `0 0 8px ${theme.accent}66`,
+            }} />
+          </button>
+        </div>
+
+        <div className="theme-label" style={{ color: theme.text }}>
+          {theme.name}
+        </div>
+
+        <main className="app-main">
+          {phase === 'welcome' && (
+            <WelcomeScreen
+              userName={userName}
+              setUserName={setUserName}
+              lengthKey={lengthKey}
+              setLengthKey={setLengthKey}
+              onStart={handleStart}
+              savedGame={savedGame}
+              onResume={handleResume}
+              theme={theme}
+              productCount={PRODUCTS.length}
+              products={PRODUCTS}
+              desktop={desktop}
+            />
+          )}
+
+          {phase === 'swiping' && (
+            <SwipeScreen
+              pair={pair}
+              round={picks.length}
+              totalRounds={total}
+              canUndo={events.length > 0}
+              canSkip={active.length > MIN_LOLLIES}
+              canFinishEarly={picks.length >= active.length}
+              skippedCount={skipped.size}
+              onPick={handlePick}
+              onNeverTried={handleNeverTried}
+              onUndo={handleUndo}
+              onFinishEarly={handleFinishEarly}
+              userName={userName}
+              theme={theme}
+              desktop={desktop}
+              standings={standings}
+              recent={recent}
+            />
+          )}
+
+          {phase === 'results' && result && (
+            <ResultsScreen
+              ranking={result.ranking}
+              scores={result.scores}
+              neverTried={PRODUCTS.filter(p => skipped.has(p.id))}
+              rounds={picks.length}
+              userName={userName}
+              theme={theme}
+              saved={saved}
+              onSave={handleSave}
+              onRestart={handleRestart}
+              desktop={desktop}
+            />
+          )}
+        </main>
       </div>
-
-      <div className="theme-label" style={{ color: theme.text }}>
-        {theme.name}
-      </div>
-
-      <main className="app-main">
-        {phase === 'welcome' && (
-          <WelcomeScreen
-            userName={userName}
-            setUserName={setUserName}
-            lengthKey={lengthKey}
-            setLengthKey={setLengthKey}
-            onStart={handleStart}
-            savedGame={savedGame}
-            onResume={handleResume}
-            theme={theme}
-            productCount={PRODUCTS.length}
-            products={PRODUCTS}
-            desktop={desktop}
-          />
-        )}
-
-        {phase === 'swiping' && (
-          <SwipeScreen
-            pair={pair}
-            round={picks.length}
-            totalRounds={total}
-            canUndo={events.length > 0}
-            canSkip={active.length > MIN_LOLLIES}
-            canFinishEarly={picks.length >= active.length}
-            skippedCount={skipped.size}
-            onPick={handlePick}
-            onNeverTried={handleNeverTried}
-            onUndo={handleUndo}
-            onFinishEarly={handleFinishEarly}
-            userName={userName}
-            theme={theme}
-            desktop={desktop}
-            standings={standings}
-            recent={recent}
-          />
-        )}
-
-        {phase === 'results' && result && (
-          <ResultsScreen
-            ranking={result.ranking}
-            scores={result.scores}
-            neverTried={PRODUCTS.filter(p => skipped.has(p.id))}
-            rounds={picks.length}
-            userName={userName}
-            theme={theme}
-            saved={saved}
-            onSave={handleSave}
-            onRestart={handleRestart}
-            desktop={desktop}
-          />
-        )}
-      </main>
-    </div>
+    </LazyMotion>
   );
 }

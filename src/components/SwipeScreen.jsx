@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
+import { m, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
+import { burst, SPRINKLES } from '../lib/burst';
 
 export default function SwipeScreen({
   pair, round, totalRounds, canUndo, canSkip, canFinishEarly, skippedCount,
@@ -31,10 +32,18 @@ export default function SwipeScreen({
   const leftArrowOp  = useTransform(panX, [-200, -40, 0, 40], [1.0, 0.6, 0.22, 0.08]);
   const rightArrowOp = useTransform(panX, [-40, 0, 40, 200],  [0.08, 0.22, 0.6, 1.0]);
 
+  const cardsRef = useRef(null);
+
   function handlePick(side) {
     if (animating) return;
     setAnimating(true);
     setChosen(side);
+    const card = cardsRef.current?.querySelectorAll('.product-card')[side === 'left' ? 0 : 1];
+    if (card) {
+      const r = card.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height * 0.4, [theme.accent, ...SPRINKLES], { count: desktop ? 54 : 36 });
+    }
+    window.dispatchEvent(new CustomEvent('lolly:pick', { detail: { side: side === 'left' ? -1 : 1, color: theme.accent } }));
     animate(panX, 0, { duration: 0.18 });
     setTimeout(() => {
       onPick(side === 'left' ? left.id : right.id);
@@ -83,7 +92,7 @@ export default function SwipeScreen({
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="swipe-layout"
@@ -110,7 +119,7 @@ export default function SwipeScreen({
           Round {Math.min(round + 1, totalRounds)} of {totalRounds}
         </div>
         <div style={{ width: '220px', height: '5px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', overflow: 'hidden', margin: '0 auto 7px' }}>
-          <motion.div
+          <m.div
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
             style={{ height: '100%', background: `linear-gradient(90deg, ${theme.accent}, ${theme.border})`, borderRadius: '6px' }}
@@ -124,9 +133,9 @@ export default function SwipeScreen({
       </div>
 
       {/* Side-by-side cards with pan gesture */}
-      <div style={{ marginBottom: '20px' }}>
+      <div ref={cardsRef} style={{ marginBottom: '20px' }}>
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={pairKey}
             initial={{ opacity: 0, scale: 0.93 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -146,7 +155,7 @@ export default function SwipeScreen({
             whileTap={animating ? {} : { cursor: 'grabbing' }}
           >
             {/* Left card */}
-            <motion.div style={{
+            <m.div style={{
               scale:   chosen ? (chosen === 'left'  ? 1.08 : 0.89) : leftScale,
               opacity: chosen ? (chosen === 'left'  ? 1    : 0.30) : leftFade,
             }}>
@@ -158,23 +167,23 @@ export default function SwipeScreen({
                 onClick={() => handlePick('left')}
                 theme={theme}
               />
-            </motion.div>
+            </m.div>
 
             {/* VS divider */}
             <div className="vs-divider">
-              <motion.div style={{ opacity: leftArrowOp }}>
+              <m.div style={{ opacity: leftArrowOp }}>
                 <Chevron dir="left" color={theme.accent} size={11} />
-              </motion.div>
+              </m.div>
               <div className="vs-badge" style={{ color: theme.text }}>
                 VS
               </div>
-              <motion.div style={{ opacity: rightArrowOp }}>
+              <m.div style={{ opacity: rightArrowOp }}>
                 <Chevron dir="right" color={theme.accent} size={11} />
-              </motion.div>
+              </m.div>
             </div>
 
             {/* Right card */}
-            <motion.div style={{
+            <m.div style={{
               scale:   chosen ? (chosen === 'right' ? 1.08 : 0.89) : rightScale,
               opacity: chosen ? (chosen === 'right' ? 1    : 0.30) : rightFade,
             }}>
@@ -186,8 +195,8 @@ export default function SwipeScreen({
                 onClick={() => handlePick('right')}
                 theme={theme}
               />
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </AnimatePresence>
       </div>
 
@@ -242,11 +251,11 @@ export default function SwipeScreen({
             ) : (
               <ol className="standings">
                 {standings.map((p, i) => (
-                  <motion.li key={p.id} layout transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
+                  <m.li key={p.id} layout transition={{ type: 'spring', stiffness: 500, damping: 40 }}>
                     <span className="standings-num" style={{ color: theme.accent }}>{i + 1}</span>
-                    <img src={p.image} alt="" />
+                    <img src={p.thumb} alt="" decoding="async" />
                     <span className="standings-name">{p.name}</span>
-                  </motion.li>
+                  </m.li>
                 ))}
               </ol>
             )}
@@ -266,7 +275,7 @@ export default function SwipeScreen({
           )}
         </aside>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -274,12 +283,34 @@ export default function SwipeScreen({
 
 function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
   const [imgError, setImgError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const open = !isWinner && !isLoser;
+
+  // With a mouse, the card leans towards the pointer and catches the light
+  function handleTilt(e) {
+    if (e.pointerType !== 'mouse' || !open) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--ry', `${(x - 0.5) * 14}deg`);
+    el.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
+    el.style.setProperty('--gx', `${x * 100}%`);
+    el.style.setProperty('--gy', `${y * 100}%`);
+  }
+  function resetTilt(e) {
+    const el = e.currentTarget;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  }
 
   return (
-    <motion.div
+    <m.div
       onClick={onClick}
+      onPointerMove={handleTilt}
+      onPointerLeave={resetTilt}
       transition={{ duration: 0.22 }}
-      className={`product-card${!isWinner && !isLoser ? ' is-open' : ''}`}
+      className={`product-card${open ? ' is-open' : ''}`}
       style={{
         '--card-glow': `${theme.accent}55`,
         borderRadius: '22px',
@@ -307,7 +338,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
     >
       {/* Green wash while dragging toward this card */}
       {winOp && (
-        <motion.div style={{
+        <m.div style={{
           position: 'absolute', inset: 0,
           background: 'rgba(20,190,85,0.16)',
           borderRadius: '20px',
@@ -319,7 +350,7 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       {/* WINNER stamp on commit */}
       {isWinner && (
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', justifyContent: 'center', paddingTop: '14px', zIndex: 10, pointerEvents: 'none' }}>
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
@@ -333,14 +364,14 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 900, color: 'rgba(10,165,70,1)', letterSpacing: '2px' }}>
               WINNER
             </span>
-          </motion.div>
+          </m.div>
         </div>
       )}
 
       {/* NOPE stamp on commit */}
       {isLoser && (
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', justifyContent: 'center', paddingTop: '14px', zIndex: 10, pointerEvents: 'none' }}>
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
@@ -354,13 +385,23 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 900, color: 'rgba(195,40,40,0.9)', letterSpacing: '2px' }}>
               NOPE
             </span>
-          </motion.div>
+          </m.div>
         </div>
       )}
 
-      <div className="lolly-img-frame card-img" style={{ borderColor: theme.border }}>
+      <div className="card-glare" aria-hidden="true" />
+
+      <div className={`lolly-img-frame card-img${loaded ? '' : ' is-loading'}`} style={{ borderColor: theme.border }}>
         {!imgError ? (
-          <img src={product.image} alt={product.name} loading="eager" decoding="sync" onError={() => setImgError(true)} />
+          <img
+            src={product.image}
+            alt={product.name}
+            decoding="async"
+            className={loaded ? 'is-loaded' : undefined}
+            ref={img => { if (img?.complete && img.naturalWidth && !loaded) setLoaded(true); }}
+            onLoad={() => setLoaded(true)}
+            onError={() => setImgError(true)}
+          />
         ) : (
           <div style={{ width: '100%', height: '100%', background: theme.accent + '22', borderRadius: '15px' }} />
         )}
@@ -379,13 +420,13 @@ function ProductCard({ product, isWinner, isLoser, winOp, onClick, theme }) {
       }}>
         {product.name}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
 function PickBtn({ label, color, onClick, disabled }) {
   return (
-    <motion.button
+    <m.button
       onClick={onClick}
       disabled={disabled}
       whileTap={{ scale: 0.88 }}
@@ -407,7 +448,7 @@ function PickBtn({ label, color, onClick, disabled }) {
       }}
     >
       {label}
-    </motion.button>
+    </m.button>
   );
 }
 

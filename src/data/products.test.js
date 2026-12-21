@@ -12,7 +12,7 @@ describe('PRODUCTS', () => {
   });
 
   it('has a photo for every lolly', () => {
-    const missing = PRODUCTS.filter(p => !existsSync(publicDir + p.image));
+    const missing = PRODUCTS.filter(p => !existsSync(publicDir + p.image) || !existsSync(publicDir + p.thumb));
     expect(missing).toEqual([]);
   });
 

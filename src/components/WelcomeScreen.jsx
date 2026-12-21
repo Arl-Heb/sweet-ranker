@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { m } from 'framer-motion';
 import { LENGTHS, roundsFor } from '../data/products';
 
 export default function WelcomeScreen({
@@ -42,7 +42,7 @@ export default function WelcomeScreen({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -58,7 +58,7 @@ export default function WelcomeScreen({
         padding: '24px 32px 20px',
         marginBottom: '24px',
       }}>
-        <motion.div
+        <m.div
           animate={{ rotate: [0, -8, 8, -5, 0], scale: [1, 1.08, 1] }}
           transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5 }}
           style={{ display: 'inline-block', marginBottom: '6px' }}
@@ -69,7 +69,7 @@ export default function WelcomeScreen({
             <circle cx="37" cy="34" r="5"  fill="white"       opacity="0.11" />
             <rect   x="27"  y="49" width="6" height="28" rx="3" fill={theme.border} opacity="0.9" />
           </svg>
-        </motion.div>
+        </m.div>
 
         <h1 style={{
           fontFamily: 'var(--font-display)',
@@ -94,7 +94,7 @@ export default function WelcomeScreen({
       </div>
 
       {savedGame && (
-        <motion.button
+        <m.button
           className="resume-btn"
           onClick={onResume}
           whileTap={{ scale: 0.97 }}
@@ -102,7 +102,7 @@ export default function WelcomeScreen({
         >
           Carry on {savedGame.userName}'s game
           <span>{resumeRound} rounds in</span>
-        </motion.button>
+        </m.button>
       )}
 
       {/* Name input */}
@@ -149,14 +149,14 @@ export default function WelcomeScreen({
       </div>
 
       {/* Start button */}
-      <motion.button
+      <m.button
         onClick={() => userName.trim() && onStart()}
         disabled={!userName.trim()}
         style={btnStyle}
         whileTap={userName.trim() ? { scale: 0.96 } : {}}
       >
         Let's Go!
-      </motion.button>
+      </m.button>
 
       {/* Info */}
       <p style={{
@@ -179,30 +179,49 @@ export default function WelcomeScreen({
       </div>
 
       {desktop && <LollyWall products={products} theme={theme} />}
-    </motion.div>
+    </m.div>
   );
 }
 
-// A grid of the real lolly photos beside the start form on wide screens
+// A grid of the real lolly photos beside the start form on wide screens.
+// Every few seconds one tile flips over to a different lolly.
 function LollyWall({ products, theme }) {
-  const picks = useMemo(
+  const [picks, setPicks] = useState(
     () => [...products].sort(() => Math.random() - 0.5).slice(0, 16),
-    [products],
   );
+  const [swapped, setSwapped] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => {
+      setPicks(current => {
+        const shown = new Set(current.map(p => p.id));
+        const spare = products.filter(p => !shown.has(p.id));
+        if (!spare.length) return current;
+        const next = [...current];
+        next[Math.floor(Math.random() * next.length)] = spare[Math.floor(Math.random() * spare.length)];
+        return next;
+      });
+      setSwapped(true);
+    }, 2600);
+    return () => clearInterval(id);
+  }, [products]);
+
   return (
     <div className="lolly-wall" aria-hidden="true">
       {picks.map((p, i) => (
-        <motion.div
+        <m.div
           key={p.id}
           className="lolly-wall-item"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 + i * 0.04, duration: 0.4 }}
-          style={{ '--tilt': `${(i % 5) - 2}deg`, borderColor: theme.border }}
+          initial={swapped ? { opacity: 0, rotateY: 90 } : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0, rotateY: 0, rotate: (i % 5) - 2 }}
+          whileHover={{ rotate: 0, scale: 1.06 }}
+          transition={swapped ? { duration: 0.45, ease: 'easeOut' } : { delay: 0.2 + i * 0.04, duration: 0.4 }}
+          style={{ borderColor: theme.border }}
         >
-          <img src={p.image} alt="" loading="lazy" />
+          <img src={p.thumb} alt="" decoding="async" />
           <span style={{ color: theme.text }}>{p.name}</span>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );
