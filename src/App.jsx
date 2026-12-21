@@ -66,6 +66,14 @@ export default function App() {
   const { picks, skipped, active } = useMemo(() => summarise(events, gameKey), [events, gameKey]);
   const total = roundsFor(lengthKey, active.length);
   const desktop = useMediaQuery(DESKTOP);
+  // The music and theme buttons float over the page, so they fade out once
+  // the page is scrolled and can't sit on top of any writing
+  const [scrolled, setScrolled] = useState(false);
+  const mainRef = useRef(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0);
+    setScrolled(false);
+  }, [phase]);
 
   // Side panel on desktop: who's leading, and the last few picks
   const standings = useMemo(
@@ -245,14 +253,14 @@ export default function App() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
 
         {/* Floating control bar */}
-        <div className="ctrl-bar">
+        <div className={scrolled ? 'ctrl-bar is-hidden' : 'ctrl-bar'}>
           <button
             className="ctrl-btn"
             aria-label={musicOn ? 'Turn music off' : 'Turn music on'}
             aria-pressed={musicOn}
             title={musicOn ? 'Mute music' : 'Play music'}
             onClick={toggleMusic}
-            style={{ flexDirection: 'column', gap: '1px', fontSize: '13px', lineHeight: 1 }}
+            style={{ flexDirection: 'column', gap: '3px', fontSize: '13px', lineHeight: 1 }}
           >
             <span aria-hidden="true" style={{ fontSize: '15px' }}>♫</span>
             <span aria-hidden="true" style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.5px', opacity: 0.7 }}>
@@ -281,7 +289,7 @@ export default function App() {
           {theme.name}
         </div>
 
-        <main className="app-main">
+        <main ref={mainRef} className="app-main" onScroll={e => setScrolled(e.currentTarget.scrollTop > 24)}>
           {phase === 'welcome' && (
             <WelcomeScreen
               userName={userName}

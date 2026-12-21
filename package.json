@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "images": "node scripts/images.mjs"
+    "images": "node scripts/images.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
@@ -20,6 +21,7 @@
     "three": "0.160.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "6.3.1",
     "sharp": "^0.35.6",
     "vite": "8.4.5",

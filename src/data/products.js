@@ -91,8 +91,14 @@ const LOLLIES = [
 
 const webp = path => path.replace(/\.(jpe?g|png)$/i, '.webp');
 
-// Anything that is mostly chocolate. Everything else counts as a dairy lolly.
-const CHOCOLATE = new Set([5, 8, 15, 21, 24, 25, 37, 40, 41, 42, 50, 51, 52, 59, 64, 65, 68, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 88, 90]);
+// Anything that is mostly chocolate
+const CHOCOLATE = new Set([5, 8, 15, 21, 24, 25, 37, 38, 40, 41, 42, 50, 51, 52, 59, 64, 65, 68, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 88, 90]);
+
+// Loose pick-and-mix lollies, the kind you'd buy by the handful at the dairy
+const DAIRY = new Set([1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 36, 46, 48, 57, 58, 63, 66, 67, 72]);
+
+// Lollies sold in a packet. Some classics come both ways, so they're in both.
+const BAGGED = new Set([9, 17, 19, 20, 27, 34, 36, 46, 49, 53, 54, 55, 56, 57, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 87, 89]);
 
 // The ones every Kiwi grew up with
 const CLASSICS = new Set([6, 8, 15, 17, 23, 24, 26, 28, 30, 36, 37, 38, 42, 46, 50, 51, 52, 53, 54, 57, 73, 80, 81, 90]);
@@ -102,6 +108,8 @@ export const PRODUCTS = LOLLIES.map(p => ({
   image: webp(p.image),
   thumb: webp(p.image).replace('/lollies/', '/lollies/thumbs/'),
   chocolate: CHOCOLATE.has(p.id),
+  dairy: DAIRY.has(p.id),
+  bagged: BAGGED.has(p.id),
   classic: CLASSICS.has(p.id),
 }));
 
@@ -110,7 +118,8 @@ export const GAMES = [
   { key: 'all',       label: 'Everything',     cover: 24, includes: () => true },
   { key: 'classics',  label: 'Kiwi classics',  cover: 37, includes: p => p.classic },
   { key: 'chocolate', label: 'Just chocolate', cover: 83, includes: p => p.chocolate },
-  { key: 'dairy',     label: 'Dairy lollies',  cover: 36, includes: p => !p.chocolate },
+  { key: 'dairy',     label: 'Dairy lollies',  cover: 18, includes: p => p.dairy },
+  { key: 'bagged',    label: 'Bagged lollies', cover: 69, includes: p => p.bagged },
 ];
 
 export function lolliesFor(gameKey) {

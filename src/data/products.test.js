@@ -31,8 +31,9 @@ describe('GAMES', () => {
     }
   });
 
-  it('splits everything into chocolate and dairy lollies', () => {
-    expect(lolliesFor('chocolate').length + lolliesFor('dairy').length).toBe(PRODUCTS.length);
+  it('keeps chocolate out of the bagged lollies, and licorice in the dairy lollies', () => {
+    expect(lolliesFor('bagged').filter(p => p.chocolate)).toEqual([]);
+    expect(lolliesFor('dairy').map(p => p.name)).toContain('Licorice');
   });
 
   it('gives a time estimate of at least a minute', () => {
