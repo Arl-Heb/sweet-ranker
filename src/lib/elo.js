@@ -15,8 +15,6 @@ export function calcElo(elos, winnerId, loserId) {
   };
 }
 
-const isArleia = p => p.name === 'Arleia' || p.image.includes('Arleia');
-
 export function pairKey(idA, idB) {
   return idA < idB ? `${idA}|${idB}` : `${idB}|${idA}`;
 }
@@ -35,14 +33,8 @@ export function replayElos(products, picks) {
 
 // Returns the next pair to compare.
 // Guarantees every product reaches the minimum appearance count before any
-// product gets extra appearances. Arleia is excluded until halfway through.
-export function getNextPair(products, elos, history, matchCount, totalMatches) {
-  // Exclude Arleia until 50 % of rounds are done
-  const withoutArleia = products.filter(p => !isArleia(p));
-  const eligible = matchCount < totalMatches * 0.5 && withoutArleia.length >= 2
-    ? withoutArleia
-    : products;
-
+// product gets extra appearances.
+export function getNextPair(eligible, elos, history) {
   // Count individual product appearances across all history entries
   const appearances = {};
   eligible.forEach(p => { appearances[p.id] = 0; });

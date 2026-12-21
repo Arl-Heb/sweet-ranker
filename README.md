@@ -1,6 +1,6 @@
 # Sweet Ranker
 
-Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat, and at the end all 83 are sorted into your personal top list and tier list.
+Find out your favourite Kiwi lolly. You get two lollies at a time and swipe for the one you'd rather eat, and at the end all 82 are sorted into your personal top list and tier list.
 
 - Pick a Quick, Standard or Thorough game
 - Haven't tried one? Set it aside and the game gets shorter

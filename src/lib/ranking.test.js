@@ -59,7 +59,7 @@ describe('getNextPair', () => {
   it('only picks from the lollies still in the game', () => {
     const active = lollies.slice(0, 4);
     for (let i = 0; i < 20; i++) {
-      const [a, b] = getNextPair(active, replayElos(lollies, []), [], 0, 10);
+      const [a, b] = getNextPair(active, replayElos(lollies, []), []);
       expect(active).toContain(a);
       expect(active).toContain(b);
       expect(a).not.toBe(b);
@@ -70,7 +70,7 @@ describe('getNextPair', () => {
     const active = lollies.slice(0, 4);
     const history = [];
     for (let i = 0; i < 12; i++) {
-      const [a, b] = getNextPair(active, replayElos(lollies, []), history, i, 12);
+      const [a, b] = getNextPair(active, replayElos(lollies, []), history);
       history.push(pairKey(a.id, b.id));
     }
     const counts = {};

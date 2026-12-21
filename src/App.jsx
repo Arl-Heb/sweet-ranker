@@ -15,16 +15,13 @@ const StarField = lazy(() => import('./components/StarField'));
 
 const MIN_LOLLIES = 4;
 const byId = new Map(PRODUCTS.map(p => [p.id, p]));
-const isArleia = p => p.name === 'Arleia';
 
 function shuffle(list) {
   return [...list].sort(() => Math.random() - 0.5);
 }
 
 function randomStartPair(active) {
-  // Arleia is held back until halfway, so leave it out of the first pair too
-  const eligible = active.filter(p => !isArleia(p));
-  const s = shuffle(eligible.length >= 2 ? eligible : active);
+  const s = shuffle(active);
   return [s[0], s[1]];
 }
 
@@ -37,10 +34,10 @@ function summarise(events) {
   return { picks, skipped, active };
 }
 
-function nextPair(active, picks, total) {
+function nextPair(active, picks) {
   const elos = replayElos(PRODUCTS, picks);
   const history = picks.map(p => pairKey(p.winner, p.loser));
-  return getNextPair(active, elos, history, picks.length, total);
+  return getNextPair(active, elos, history);
 }
 
 function prefersReducedMotion() {
@@ -132,7 +129,7 @@ export default function App() {
     if (s.picks.length >= newTotal) {
       finish(newEvents);
     } else {
-      setPair(nextPair(s.active, s.picks, newTotal));
+      setPair(nextPair(s.active, s.picks));
     }
   }
 
