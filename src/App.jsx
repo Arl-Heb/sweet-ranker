@@ -1,12 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { PRODUCTS, THEMES, TOTAL_MATCHES } from './data/products';
 import { initElos, calcElo, getNextPair, getRanking } from './lib/elo';
 import { saveResults, isConfigured } from './lib/supabase';
 import { MusicPlayer } from './lib/music';
-import StarField from './components/StarField';
 import WelcomeScreen from './components/WelcomeScreen';
 import SwipeScreen from './components/SwipeScreen';
 import ResultsScreen from './components/ResultsScreen';
+
+// Three.js is most of the bundle, so the background loads after the app is on screen
+const StarField = lazy(() => import('./components/StarField'));
 
 function randomStartPair() {
   // Arleia is excluded until halfway, so filter it from the initial pair too
@@ -127,7 +129,9 @@ export default function App() {
       overflow: 'hidden',
     }}>
       {/* Three.js animated background */}
-      <StarField />
+      <Suspense fallback={null}>
+        <StarField />
+      </Suspense>
 
       {/* Subtle dark veil to push Three.js into the background */}
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, background: 'rgba(0,0,0,0.22)', pointerEvents: 'none' }} />
