@@ -9,7 +9,7 @@ const MEDAL_COLORS = ['#E8A800', '#9AAABB', '#C07840'];
 const TIER_COLORS  = { S: '#FF4F7B', A: '#FF9F2E', B: '#F5CF2B', C: '#5FCB6F', D: '#58A6FF' };
 
 export default function ResultsScreen({
-  ranking, scores, neverTried, rounds, userName, theme, saved, onSave, onRestart, desktop,
+  ranking, scores, neverTried, rounds, gameLabel, userName, theme, saved, onSave, onRestart, desktop,
 }) {
   const [view,    setView]    = useState('list'); // 'list' | 'tiers'
   const [copied,  setCopied]  = useState(false);
@@ -29,7 +29,7 @@ export default function ResultsScreen({
   async function handleShare() {
     setSharing('working');
     try {
-      const blob = await drawShareImage({ ranking, userName, theme });
+      const blob = await drawShareImage({ ranking, userName, theme, subtitle: gameLabel && gameLabel !== 'Everything' ? gameLabel : 'Kiwi lolly rankings' });
       const safeName = userName.trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'my';
       const outcome = await shareImage(blob, `${safeName}-lolly-rankings.png`);
       setSharing(outcome === 'cancelled' ? null : 'done');
@@ -77,7 +77,7 @@ export default function ResultsScreen({
                   {winner.name}
                 </div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: theme.text, opacity: 0.7, marginTop: 4 }}>
-                  Ranked from {rounds} rounds
+                  {gameLabel && gameLabel !== 'Everything' ? `${gameLabel}, ` : ''}ranked from {rounds} picks
                 </div>
               </div>
             </m.div>

@@ -16,3 +16,6 @@ export function useMediaQuery(query) {
 
 // Wide enough for the side-by-side desktop layouts
 export const DESKTOP = '(min-width: 960px) and (min-height: 620px)';
+
+// Portrait phones, where the two cards stack on top of each other
+export const PHONE = '(max-width: 640px) and (min-height: 560px)';

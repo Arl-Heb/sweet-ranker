@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { m } from 'framer-motion';
-import { LENGTHS, roundsFor } from '../data/products';
+import { LENGTHS, GAMES, roundsFor, minutesFor, lolliesFor } from '../data/products';
 
 export default function WelcomeScreen({
-  userName, setUserName, lengthKey, setLengthKey, onStart, savedGame, onResume, theme, productCount,
+  userName, setUserName, lengthKey, setLengthKey, gameKey, setGameKey, onStart, savedGame, onResume, theme,
   products = [], desktop,
 }) {
   const resumeRound = savedGame ? savedGame.events.filter(e => e.type === 'pick').length : 0;
+  const lollyCount = lolliesFor(gameKey).length;
+  const byId = new Map(products.map(p => [p.id, p]));
 
   const inputStyle = {
     width: '100%',
@@ -50,20 +52,13 @@ export default function WelcomeScreen({
     >
       <div className="welcome-form">
       {/* Logo + title block — frosted so candy shapes don't bleed through */}
-      <div style={{
-        background: 'rgba(255,255,255,0.22)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        borderRadius: '24px',
-        padding: '24px 32px 20px',
-        marginBottom: '24px',
-      }}>
+      <div className="welcome-logo">
         <m.div
+          className="welcome-mark"
           animate={{ rotate: [0, -8, 8, -5, 0], scale: [1, 1.08, 1] }}
           transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 2.5 }}
-          style={{ display: 'inline-block', marginBottom: '6px' }}
         >
-          <svg width="60" height="80" viewBox="0 0 60 80" fill="none">
+          <svg viewBox="0 0 60 80" fill="none">
             <circle cx="30" cy="27" r="24" fill={theme.accent} opacity="0.9" />
             <circle cx="21" cy="19" r="9"  fill="white"       opacity="0.18" />
             <circle cx="37" cy="34" r="5"  fill="white"       opacity="0.11" />
@@ -71,14 +66,7 @@ export default function WelcomeScreen({
           </svg>
         </m.div>
 
-        <h1 style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: '46px',
-          color: theme.accent,
-          letterSpacing: '1px',
-          marginBottom: '4px',
-          textShadow: `0 2px 12px ${theme.accent}55`,
-        }}>
+        <h1 className="welcome-title" style={{ color: theme.accent, textShadow: `0 2px 12px ${theme.accent}55` }}>
           Lolly Ranker
         </h1>
 
@@ -125,6 +113,32 @@ export default function WelcomeScreen({
         }}
       />
 
+      {/* Which lollies */}
+      <div className="game-picker" role="radiogroup" aria-label="Which lollies">
+        {GAMES.map(g => {
+          const on = g.key === gameKey;
+          const cover = byId.get(g.cover);
+          return (
+            <button
+              key={g.key}
+              role="radio"
+              aria-checked={on}
+              onClick={() => setGameKey(g.key)}
+              className={on ? 'is-on' : undefined}
+              style={{
+                color: on ? 'white' : theme.text,
+                background: on ? theme.accent : theme.card,
+                borderColor: on ? theme.accent : 'rgba(255,255,255,0.6)',
+              }}
+            >
+              {cover && <img src={cover.thumb} alt="" decoding="async" />}
+              <span className="game-name">{g.label}</span>
+              <span className="game-count">{lolliesFor(g.key).length} lollies</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Game length */}
       <div className="length-picker" role="radiogroup" aria-label="Game length">
         {LENGTHS.map(l => {
@@ -142,7 +156,7 @@ export default function WelcomeScreen({
               }}
             >
               {l.label}
-              <span>{roundsFor(l.key, productCount)} rounds</span>
+              <span>about {minutesFor(roundsFor(l.key, lollyCount))} min</span>
             </button>
           );
         })}
@@ -167,7 +181,7 @@ export default function WelcomeScreen({
         opacity: 0.75,
         fontWeight: 600,
       }}>
-        {productCount} Kiwi lollies to rank. Haven't tried one? Set it aside and the game gets shorter.
+        {roundsFor(lengthKey, lollyCount)} quick picks between two lollies. Haven't tried one? Set it aside and the game gets shorter.
       </p>
 
       <p style={{ marginTop: '10px', fontSize: '11px', color: theme.text, opacity: 0.6 }}>

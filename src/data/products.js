@@ -91,11 +91,32 @@ const LOLLIES = [
 
 const webp = path => path.replace(/\.(jpe?g|png)$/i, '.webp');
 
+// Anything that is mostly chocolate. Everything else counts as a dairy lolly.
+const CHOCOLATE = new Set([5, 8, 15, 21, 24, 25, 37, 40, 41, 42, 50, 51, 52, 59, 64, 65, 68, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 88, 90]);
+
+// The ones every Kiwi grew up with
+const CLASSICS = new Set([6, 8, 15, 17, 23, 24, 26, 28, 30, 36, 37, 38, 42, 46, 50, 51, 52, 53, 54, 57, 73, 80, 81, 90]);
+
 export const PRODUCTS = LOLLIES.map(p => ({
   ...p,
   image: webp(p.image),
   thumb: webp(p.image).replace('/lollies/', '/lollies/thumbs/'),
+  chocolate: CHOCOLATE.has(p.id),
+  classic: CLASSICS.has(p.id),
 }));
+
+// Which lollies a game uses. `cover` is the lolly shown on the button.
+export const GAMES = [
+  { key: 'all',       label: 'Everything',     cover: 24, includes: () => true },
+  { key: 'classics',  label: 'Kiwi classics',  cover: 37, includes: p => p.classic },
+  { key: 'chocolate', label: 'Just chocolate', cover: 83, includes: p => p.chocolate },
+  { key: 'dairy',     label: 'Dairy lollies',  cover: 36, includes: p => !p.chocolate },
+];
+
+export function lolliesFor(gameKey) {
+  const game = GAMES.find(g => g.key === gameKey) ?? GAMES[0];
+  return PRODUCTS.filter(game.includes);
+}
 
 // ─── Pastel Colour Themes ──────────────────────────────────────────────────────
 // bg:     CSS gradient string for the page background
@@ -165,12 +186,19 @@ export const THEMES = [
 // Game lengths, as rounds per lolly still in the game. More rounds give a
 // steadier ranking. Marking a lolly as never tried shortens the game.
 export const LENGTHS = [
-  { key: 'quick',    label: 'Quick',    perLolly: 1.2 },
-  { key: 'standard', label: 'Standard', perLolly: 2 },
-  { key: 'thorough', label: 'Thorough', perLolly: 3 },
+  { key: 'quick',    label: 'Quick',    perLolly: 1 },
+  { key: 'standard', label: 'Standard', perLolly: 1.6 },
+  { key: 'thorough', label: 'Thorough', perLolly: 2.5 },
 ];
 
 export function roundsFor(lengthKey, lollyCount) {
-  const length = LENGTHS.find(l => l.key === lengthKey) ?? LENGTHS[1];
+  const length = LENGTHS.find(l => l.key === lengthKey) ?? LENGTHS[0];
   return Math.ceil(lollyCount * length.perLolly);
+}
+
+// Most people pick in about two seconds
+const SECONDS_PER_ROUND = 2;
+
+export function minutesFor(rounds) {
+  return Math.max(1, Math.round((rounds * SECONDS_PER_ROUND) / 60));
 }

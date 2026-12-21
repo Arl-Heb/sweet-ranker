@@ -26,7 +26,7 @@ function gradientStops(css) {
   return css.match(/#[0-9a-f]{6}/gi) ?? ['#FF7DC8', '#E880FF'];
 }
 
-export async function drawShareImage({ ranking, userName, theme, count = 10 }) {
+export async function drawShareImage({ ranking, userName, theme, subtitle = 'Kiwi lolly rankings', count = 10 }) {
   const top = ranking.slice(0, count);
   const images = await Promise.all(top.map(p => loadImage(p.image)));
   if (document.fonts?.ready) await document.fonts.ready;
@@ -48,7 +48,7 @@ export async function drawShareImage({ ranking, userName, theme, count = 10 }) {
   ctx.fillText(`${userName}'s top ${top.length}`, W / 2, 130);
   ctx.globalAlpha = 0.7;
   ctx.font = '700 34px "Nunito Variable", Nunito, sans-serif';
-  ctx.fillText('Kiwi lolly rankings', W / 2, 185);
+  ctx.fillText(subtitle, W / 2, 185);
   ctx.globalAlpha = 1;
 
   const rowH = 104, startY = 230, x = 70, w = W - 140;
