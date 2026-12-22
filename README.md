@@ -1,3 +1,5 @@
+I built Sweet Ranker to find out which Kiwi lolly is really your favourite, by picking between two at a time instead of trying to rank 82 at once. It's made with React, Vite and Three.js, and the ranking comes from an Elo rating and a Bradley-Terry model.
+
 <p align="center">
 <picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-match.svg"><img src="./readme/match.svg" width="100%" align="top" alt="How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves."></picture>
