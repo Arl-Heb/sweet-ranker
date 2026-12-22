@@ -3,7 +3,7 @@ I built Sweet Ranker to find out which Kiwi lolly is really your favourite, by p
 <p align="center">
 <picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-match.svg"><img src="./readme/match.svg" width="100%" align="top" alt="How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves."></picture>
-<picture><source media="(max-width: 768px)" srcset="./readme/m-about.svg"><img src="./readme/about.svg" width="100%" align="top" alt="About: what the game is, how it ranks, and what it is built with. The same details are written out below."></picture>
+<picture><source media="(max-width: 768px)" srcset="./readme/m-about.svg"><img src="./readme/about.svg" width="100%" align="top" alt="About: the game, the maths behind the ranking, the extras, and what it is built with. The same details are written out below."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-stats.svg"><img src="./readme/stats.svg" width="100%" align="top" alt="Stats counted from the code: lollies, game types, unit tests, screen sizes tested, lines of code and commits."></picture>
 </p>
 

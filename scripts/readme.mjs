@@ -267,9 +267,10 @@ function aboutScreen(w, phone) {
   const size = phone ? 9 : 11;
   const letters = Math.floor((w - 36 - 96) / size);
   const notes = [
-    ['wrapped', 'WHAT IT IS', 'A game that finds your favourite Kiwi lolly. Play all 82 or a shorter set, then share your top 10 as a picture.'],
-    ['gumdrop', 'HOW IT RANKS', 'An Elo rating picks each pair so close calls come up more. A Bradley-Terry model sorts the final list, so the order you picked in never changes the result.'],
-    ['bean', 'UNDER THE HOOD', 'A floating 3D candy background, chiptune music made in the browser, and a game in progress that survives a refresh.'],
+    ['wrapped', 'THE GAME', '82 Kiwi lollies go in. You choose between two at a time until your real favourite comes out on top.'],
+    ['gumdrop', 'THE MATHS', 'Every pick is a head to head. Elo lines up the close calls, then a Bradley-Terry model turns your picks into one fair list.'],
+    ['bean', 'THE EXTRAS', 'Candy drifts past in 3D, the chiptune soundtrack is made live in your browser, and a refresh never loses your game.'],
+    ['fish', 'THE PAYOFF', 'A top 10 and a tier list, ready to share as a picture.'],
   ].map(([icon, label, words]) => [icon, label, wrap(words.toUpperCase(), letters)]);
   const tools = ['REACT', 'VITE', 'THREE.JS', 'SUPABASE', 'WEB AUDIO'];
 
