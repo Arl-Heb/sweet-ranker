@@ -1,5 +1,5 @@
 <p align="center">
-<picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly."></picture>
+<a href="https://sweet-ranker.vercel.app"><picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly. Press start to play."></picture></a>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-match.svg"><img src="./readme/match.svg" width="100%" align="top" alt="How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-stats.svg"><img src="./readme/stats.svg" width="100%" align="top" alt="Stats counted from the code: lollies, game types, unit tests, screen sizes tested, lines of code and commits."></picture>
 </p>
