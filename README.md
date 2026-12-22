@@ -1,9 +1,6 @@
-I built Sweet Ranker to find out which Kiwi lolly is really your favourite, by picking between two at a time instead of trying to rank 82 at once. It's made with React, Vite and Three.js, and the ranking comes from an Elo rating and a Bradley-Terry model.
-
 <p align="center">
 <picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-match.svg"><img src="./readme/match.svg" width="100%" align="top" alt="How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves."></picture>
-<picture><source media="(max-width: 768px)" srcset="./readme/m-about.svg"><img src="./readme/about.svg" width="100%" align="top" alt="About: the game, the maths behind the ranking, the extras, and what it is built with. The same details are written out below."></picture>
 <picture><source media="(max-width: 768px)" srcset="./readme/m-stats.svg"><img src="./readme/stats.svg" width="100%" align="top" alt="Stats counted from the code: lollies, game types, unit tests, screen sizes tested, lines of code and commits."></picture>
 </p>
 
@@ -18,6 +15,9 @@ Find out your favourite Kiwi lolly. You get two lollies at a time and pick the o
 - Share your top 10 as a picture, or copy it as text
 
 Built with React, Vite and Three.js (for the floating candy background), with optional Supabase to save results. The background merges each candy into a single mesh and lowers its resolution on slow devices, and the photos are served as WebP with small thumbnails for lists. The chiptune music is generated in the browser with the Web Audio API, so there are no audio files.
+
+<details>
+<summary><b>For developers</b>: running it, saving results, tests and how the ranking works</summary>
 
 ## Running it
 
@@ -83,6 +83,8 @@ The number of rounds updates automatically (1, 1.6 or 2.5 times the number of lo
 ## The pixel art at the top
 
 `npm run readme` redraws the panels in `readme/` and recounts the stats from the code and the git history. Run it after adding lollies or tests so the numbers stay right. The lollies are drawn in code in `scripts/readme.mjs`, and the lettering is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), an open source font.
+
+</details>
 
 ## Photo credits
 
