@@ -262,7 +262,62 @@ function matchScreen(w, phone) {
   return svg(w, h, "How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves.", out.join(''));
 }
 
-// ─── Panel 3: the stats screen ────────────────────────────────────────────────
+// ─── Panel 3: what the project is ─────────────────────────────────────────────
+function aboutScreen(w, phone) {
+  const size = phone ? 9 : 11;
+  const letters = Math.floor((w - 36 - 96) / size);
+  const notes = [
+    ['wrapped', 'THE GAME', '82 Kiwi lollies go in. You choose between two at a time until your real favourite comes out on top.'],
+    ['gumdrop', 'THE MATHS', 'Every pick is a head to head. Elo lines up the close calls, then a Bradley-Terry model turns your picks into one fair list.'],
+    ['bean', 'THE EXTRAS', 'Candy drifts past in 3D, the chiptune soundtrack is made live in your browser, and a refresh never loses your game.'],
+    ['fish', 'THE PAYOFF', 'A top 10 and a tier list, ready to share as a picture.'],
+  ].map(([icon, label, words]) => [icon, label, wrap(words.toUpperCase(), letters)]);
+  const tools = ['REACT', 'VITE', 'THREE.JS', 'SUPABASE', 'WEB AUDIO'];
+
+  // Work out the height first, as the wrapped text decides it
+  const lineH = size + 8;
+  let y = 96;
+  const placed = notes.map(([icon, label, lines]) => {
+    const at = y;
+    y += 22 + lines.length * lineH + 16;
+    return [icon, label, lines, at];
+  });
+  const slotW = phone ? (w - 36 - 48 - 12) / 2 : (w - 36 - 48 - 4 * 12) / 5;
+  const slotRows = phone ? Math.ceil(tools.length / 2) : 1;
+  const toolsY = y + 16;
+  const boxH = toolsY + slotRows * 44 + 2;
+  const h = 18 + boxH + 24;
+  const out = [];
+
+  out.push(rect(0, 0, w, h, '#D9F7E6'));
+  for (let ty = 0; ty < h; ty += 32) for (let x = (ty / 32) % 2 ? 32 : 0; x < w; x += 64) out.push(rect(x, ty, 32, 32, '#C5F0D8'));
+  out.push(box(18, 18, w - 36, boxH));
+  out.push(text(42, 56, 'ABOUT', size + 3, C.hot));
+
+  placed.forEach(([icon, label, lines, at], i) => {
+    out.push(`<g class="pop" style="animation-delay:${n(0.3 + i * 0.3)}s">`
+      + draw(icon, 40, at - 14, 2)
+      + text(84, at, label, size, C.hot)
+      + lines.map((line, j) => text(84, at + 22 + j * lineH, line, size, C.plum)).join('') + '</g>');
+  });
+
+  // What it's built with, as a row of item slots
+  out.push(text(42, toolsY - 4, 'BUILT WITH', size, C.hot));
+  tools.forEach((tool, i) => {
+    const col = phone ? i % 2 : i;
+    const row = phone ? Math.floor(i / 2) : 0;
+    const x = 42 + col * (slotW + 12);
+    const sy = toolsY + 10 + row * 44;
+    out.push(`<g class="pop" style="animation-delay:${n(1.3 + i * 0.15)}s">`
+      + rect(x, sy, slotW, 34, C.plum) + rect(x + 3, sy + 3, slotW - 6, 28, C.blush)
+      + centred(x + slotW / 2, sy + 22, tool, phone ? 9 : 10, C.plum) + '</g>');
+  });
+
+  const title = 'About: ' + notes.map(([, label, lines]) => `${label}: ${lines.join(' ')}`).join(' ') + ` Built with ${tools.join(', ')}.`;
+  return svg(w, h, title, out.join(''));
+}
+
+// ─── Panel 4: the stats screen ────────────────────────────────────────────────
 function statsScreen(w, phone, stats) {
   const rows = [
     ['LOLLIES', stats.lollies],
@@ -328,6 +383,7 @@ const stats = countStats();
 for (const [prefix, w, phone] of [['', 800, false], ['m-', 360, true]]) {
   writeFileSync(join(OUT, `${prefix}title.svg`), titleScreen(w, phone));
   writeFileSync(join(OUT, `${prefix}match.svg`), matchScreen(w, phone));
+  writeFileSync(join(OUT, `${prefix}about.svg`), aboutScreen(w, phone));
   writeFileSync(join(OUT, `${prefix}stats.svg`), statsScreen(w, phone, stats));
 }
 console.log('Drew the README panels with', stats);
