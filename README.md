@@ -1,3 +1,10 @@
+<p align="center">
+<picture><source media="(max-width: 768px)" srcset="./readme/m-title.svg"><img src="./readme/title.svg" width="100%" align="top" alt="Sweet Ranker. Find your favourite Kiwi lolly."></picture>
+<picture><source media="(max-width: 768px)" srcset="./readme/m-match.svg"><img src="./readme/match.svg" width="100%" align="top" alt="How it works: two lollies at a time, pick the one you'd rather eat, and your top list and tier list build themselves."></picture>
+<picture><source media="(max-width: 768px)" srcset="./readme/m-about.svg"><img src="./readme/about.svg" width="100%" align="top" alt="About: what the game is, how it ranks, and what it is built with. The same details are written out below."></picture>
+<picture><source media="(max-width: 768px)" srcset="./readme/m-stats.svg"><img src="./readme/stats.svg" width="100%" align="top" alt="Stats counted from the code: lollies, game types, unit tests, screen sizes tested, lines of code and commits."></picture>
+</p>
+
 # Sweet Ranker
 
 Find out your favourite Kiwi lolly. You get two lollies at a time and pick the one you'd rather eat, and at the end they're sorted into your personal top list and tier list. Play with all 82, or a shorter game of Kiwi classics, just chocolate, dairy lollies (the loose pick-and-mix kind) or bagged lollies. A quick game of Kiwi classics takes about a minute.
@@ -70,6 +77,10 @@ Elo depends on the order of the picks, so the final list comes from `src/lib/ran
 5. If the photo isn't yours, add where it came from to `public/lollies/CREDITS.md`
 
 The number of rounds updates automatically (1, 1.6 or 2.5 times the number of lollies in the game, depending on the length).
+
+## The pixel art at the top
+
+`npm run readme` redraws the panels in `readme/` and recounts the stats from the code and the git history. Run it after adding lollies or tests so the numbers stay right. The lollies are drawn in code in `scripts/readme.mjs`, and the lettering is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), an open source font.
 
 ## Photo credits
 

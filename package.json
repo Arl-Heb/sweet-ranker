@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "images": "node scripts/images.mjs",
+    "readme": "node scripts/readme.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
